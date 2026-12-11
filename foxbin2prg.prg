@@ -2804,6 +2804,13 @@ Define Class c_foxbin2prg As Session
 						lo_CFG.c_Foxbin2prg_ConfigFile		= lcConfigFile
 
 						For I = 1 To Alines( laConfig, Filetostr( lcConfigFile ), 1+4 )
+*!*	Changerd by: SF 11.12.2026
+*!*	<pdm>
+*!*	<change date="{^2026-12-11,17:18:00}">Changerd by SF<br />
+*!*	from issue #146. Handling if inlene comment && is inside get_SeparatedLineAndComment, no need for further handler
+*!*	</change>
+*!*	</pdm>
+
 							.set_Line( @lcConfigLine, @laConfig, m.I )
 							.get_SeparatedLineAndComment( @lcConfigLine )
 							laConfig(m.I)		= Lower( lcConfigLine )
@@ -2832,7 +2839,9 @@ Define Class c_foxbin2prg As Session
 
 								Case Left( laConfig(m.I), 9 ) == Lower('Language:')
 *-- CASO ESPECIAL: El lenguaje no se guarda en lo_CFG, porque es un seteo Global.
-									lcValue	= Alltrim( Substr( laConfig(m.I), 10 , IIF('&'+'&'$laConfig(m.I), At('&'+'&', laConfig(m.I)) - 10, LEN(laConfig(m.I) ) ) ) )
+*SF removed, done in get_SeparatedLineAndComment
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 10 , IIF('&'+'&'$laConfig(m.I), At('&'+'&', laConfig(m.I)) - 10, LEN(laConfig(m.I) ) ) ) )
+									lcValue	= Alltrim( Substr( laConfig(m.I), 10 ) )
 									.changeLanguage(lcValue)
 									lo_CFG.c_Language_In = m.lcValue
 									.writeLog( C_TAB + Justfname(lcConfigFile) + ' > Language:                   ' + Transform(lcValue) + ' (' + .c_Language + ')' )
@@ -3227,14 +3236,18 @@ Define Class c_foxbin2prg As Session
 									Endif
 
 								Case Left( laConfig(m.I), 24 ) == Lower('DBF_Conversion_Included:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 25 , IIF('&'+'&'$laConfig(m.I), At('&'+'&', laConfig(m.I)) - 25, LEN(laConfig(m.I) ) ) ) )
+*SF removed, done in get_SeparatedLineAndComment
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 25 , IIF('&'+'&'$laConfig(m.I), At('&'+'&', laConfig(m.I)) - 25, LEN(laConfig(m.I) ) ) ) )
+									lcValue	= Alltrim( Substr( laConfig(m.I), 25 ) )
 									If Not Empty(lcValue) Then
 										lo_CFG.c_DBF_Conversion_Included	= lcValue
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > DBF_Conversion_Included:    ' + Transform(lo_CFG.c_DBF_Conversion_Included) )
 									Endif
 
 								Case Left( laConfig(m.I), 24 ) == Lower('DBF_Conversion_Excluded:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 25 , IIF('&'+'&'$laConfig(m.I), At('&'+'&', laConfig(m.I)) - 25, LEN(laConfig(m.I) ) ) ) )
+*SF removed, done in get_SeparatedLineAndComment
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 25 , IIF('&'+'&'$laConfig(m.I), At('&'+'&', laConfig(m.I)) - 25, LEN(laConfig(m.I) ) ) ) )
+									lcValue	= Alltrim( Substr( laConfig(m.I), 25 ) )
 									If Not Empty(lcValue) Then
 										lo_CFG.c_DBF_Conversion_Excluded	= lcValue
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > DBF_Conversion_Excluded:    ' + Transform(lo_CFG.c_DBF_Conversion_Excluded) )
@@ -3268,6 +3281,7 @@ Define Class c_foxbin2prg As Session
 
 
 							Endcase
+*!*	/Changerd by SF 11.12.2026
 						Endfor
 
 						.writeLog( )
@@ -3619,26 +3633,39 @@ Define Class c_foxbin2prg As Session
 			Endif
 
 			For I = 1 To Alines( laConfig, Filetostr( lcTableCFG ), 1+4 )
-				lcConfigItem	= Lower( laConfig(m.I) )
+*!*	Changerd by: SF 11.12.2026
+*!*	<pdm>
+*!*	<change date="{^2026-12-11,17:08:00}">Changerd by SF<br />
+*!*	issue #146
+*!*	problems with trailing inline comment && and not removed leading spaces
+*!*	Set line handling to standards of evaluateConfiguration, removed handling of &&
+*!*	</change>
+*!*	</pdm>
+				.set_Line( @lcConfigItem, @laConfig, m.I )
+				.get_SeparatedLineAndComment( @lcConfigItem )
+				lcConfigItem	= Lower( lcConfigItem )
 
 				Do Case
 					Case Inlist( Left( lcConfigItem, 1 ), '*', '#', '/', "'" )
 						Loop
 
 					Case Left( lcConfigItem, 23 ) == Lower('DBF_Conversion_Support:')
-						to_out_DBF_CFG.n_DBF_Conversion_Support	= Int( Val( Substr( laConfig(m.I), 24 ) ) )
-						If tlGenerateLog Then
-							This.writeLog('		' + Justfname(lcTableCFG) + ' > DBF_Conversion_Support: ' + Transform(to_out_DBF_CFG.n_DBF_Conversion_Support) )
-						Endif
+						lcValue	= Alltrim( Substr( lcConfigItem, 24 ) )
+						If Inlist( lcValue, '0', '1', '2', '4', '8' ) THEN
+							to_out_DBF_CFG.n_DBF_Conversion_Support	= Val( lcValue )
+							If tlGenerateLog Then
+								This.writeLog('		' + Justfname(lcTableCFG) + ' > DBF_Conversion_Support: ' + Transform(to_out_DBF_CFG.n_DBF_Conversion_Support) )
+							Endif
+						Endif &&Inlist( lcValue, '0', '1', '2', '4', '8' ) 
 
 					Case Left( lcConfigItem, 21 ) == Lower('DBF_Conversion_Order:')
-						to_out_DBF_CFG.DBF_Conversion_Order		= Alltrim( Substr( laConfig(m.I), 22 , At('&'+'&',laConfig(m.I)) - 22 ) )
+						to_out_DBF_CFG.DBF_Conversion_Order		= Alltrim( Substr( lcConfigItem, 22 ) )
 						If tlGenerateLog Then
 							This.writeLog('		' + Justfname(lcTableCFG) + ' > DBF_Conversion_Order: ' + to_out_DBF_CFG.DBF_Conversion_Order )
 						Endif
 
 					Case Left( lcConfigItem, 25 ) == Lower('DBF_Conversion_Condition:')
-						to_out_DBF_CFG.DBF_Conversion_Condition	= Alltrim( Substr( laConfig(m.I), 26 , At('&'+'&',laConfig(m.I)) - 26 ) )
+						to_out_DBF_CFG.DBF_Conversion_Condition	= Alltrim( Substr( lcConfigItem, 26 ) )
 						If tlGenerateLog Then
 							This.writeLog('		' + Justfname(lcTableCFG) + ' > DBF_Conversion_Condition: ' + to_out_DBF_CFG.DBF_Conversion_Condition )
 						Endif
@@ -3648,7 +3675,7 @@ Define Class c_foxbin2prg As Session
 * additional options controlling
 * - new operations of DBF, additional list of non structural index files
 					Case Left( lcConfigItem, 14 ) == Lower('DBF_IndexList:')
-						to_out_DBF_CFG.DBF_IndexList	= Substr( laConfig(m.I), 15 , At('&'+'&',laConfig(m.I)) - 15 )
+						to_out_DBF_CFG.DBF_IndexList	= Alltrim( Substr( lcConfigItem, 15 ) )
 						If tlGenerateLog Then
 							This.writeLog('		' + Justfname(lcTableCFG) + ' >DBF_IndexList:           ' + Transform(to_out_DBF_CFG.DBF_IndexList) )
 						Endif
@@ -3660,23 +3687,24 @@ Define Class c_foxbin2prg As Session
 * - new operations of DBF
 *!*	/Changed by: LScheffler 21.02.2021
 					Case Left( lcConfigItem, 19 ) == Lower('DBF_BinChar_Base64:')
-						lcValue	= Alltrim( Substr( laConfig(m.I), 20 ) )
+						lcValue	= Alltrim( Substr( lcConfigItem, 20 ) )
 						If Inlist( m.lcValue, '0', '1' ) Then
-							to_out_DBF_CFG.l_DBF_BinChar_Base64  	= ( Transform(m.lcValue ) == '1' )
+							to_out_DBF_CFG.l_DBF_BinChar_Base64  	= TRANSFORM( m.lcValue ) == '1'
 							If tlGenerateLog Then
 								This.writeLog('		' + Justfname(lcTableCFG) + ' > DBF_BinChar_Base64:     ' + Transform(to_out_DBF_CFG.l_DBF_BinChar_Base64) )
 							Endif
 						Endif
 
 					Case Left( lcConfigItem, 19 ) == Lower('DBF_IncludeDeleted:')
-						lcValue	= Alltrim( Substr( laConfig(m.I), 20 ) )
+						lcValue	= Alltrim( Substr( lcConfigItem, 20 ) )
 						If Inlist( m.lcValue, '0', '1' ) Then
-							to_out_DBF_CFG.l_DBF_IncludeDeleted  	= ( Transform( m.lcValue ) == '1' )
+							to_out_DBF_CFG.l_DBF_IncludeDeleted  	= TRANSFORM( m.lcValue ) == '1'
 							If tlGenerateLog Then
 								This.writeLog('		' + Justfname(lcTableCFG) + ' > DBF_IncludeDeleted:     ' + Transform(to_out_DBF_CFG.l_DBF_IncludeDeleted) )
 							Endif
 						Endif
 *!*	/Changed by: LScheffler 21.02.2021
+*!*	/Changerd by SF 11.12.2026
 
 				Endcase
 			Endfor
