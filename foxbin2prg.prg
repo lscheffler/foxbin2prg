@@ -5864,7 +5864,7 @@ Define Class c_foxbin2prg As Session
 
 				If This.n_Debug > 0 Then
 					If _vfp.StartMode = 0
-						Set Step On
+					Set Step On
 					Endif
 				Endif
 				If tlRelanzarError	&& Usado en Unit Testing
@@ -6668,6 +6668,7 @@ Define Class c_foxbin2prg As Session
 
 
 	Procedure writeLog_Flush
+SET STEP ON
 		With This As c_foxbin2prg Of 'FOXBIN2PRG.PRG'
 			If .n_Debug > 0 And Not Empty(.c_TextLog)
 				Strtofile( .c_TextLog + CR_LF, .c_LogFile, 1 )

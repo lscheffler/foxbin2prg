@@ -2,7 +2,7 @@
 Documentation of FoxBin2Prg - A Binary to Text converter for MS Visual Foxpro 9
 
 ## Purpose of this document
-This document shows the use of configuration files and the varius setrtings on FoxBin2Prg.
+This document shows the use of configuration files and the varius settings on FoxBin2Prg.
 
 ----
 ## Table of contents
@@ -10,6 +10,7 @@ This document shows the use of configuration files and the varius setrtings on F
   - [Multi config](#multi-configuration)
   - [Example](#example)
 - [Configuration file per table](#configuration-file-per-table)
+- [Syntax and errors](syntax-and-errors)
 - [Excluding directories](#excluding-directories)
 
 ## Configuration file
@@ -47,7 +48,7 @@ in the settings object returned by get_DirSettings method of the API object. See
 | HomeDir<br/>n_HomeDir | 0, _1_ | 0=don't save HomeDir in PJ2,<br/>1=save HomeDir in PJ2.<br/>Setting this to 0 prevents the PJ2 file from changing just because two developers have the project in different folders |
 | BodyDevInfo<br/>n_BodyDevInfo | _0_, 1, 2 | 0=Don't keep DevInfo for body pjx records, 1=Keep DevInfo, 2 = Don't keep DevInfo or ObjRev.<br/>Setting this to 2 prevents the PJ2 file from changing just because two developers built the project on their machines |
 |||
-| InhibitInheritance<br/>n_InhibitInheritance | _0_, 1, 2, 3 | **This settings is for config file via parameter only**. See [Multi config](#multi-configuration).<br/>Settings for config file via parameter only0=Allow scanning "regular" config files (file via parameter is just additional default)<br/>1=Only read tree from root of the file given by parameter, not FoxBin2Prg default<br/>2=Only read folder and subfolder of the file given by parameter<br/>3=Read no other file<br/>This is like<br/>0 Default \| Parameter file \| Default near FoxBin2Prg \| all other config files<br/>1 Default \| Parameter file \| Inheritance from root to parent of folder \| folder and subdirs<br/>2 Default \| Parameter file \| folder and subdirs<br/>3 Default \| Parameter file |
+| <a id="inhibitinheritance" >InhibitInheritance</a><br/>n_InhibitInheritance | _0_, 1, 2, 3 | **This settings is for config file via parameter only**. See [Multi config](#multi-configuration).<br/>Settings for config file via parameter only<br/>0=Allow scanning "regular" config files (file via parameter is just additional default)<br/>1=Only read tree from root of the file given by parameter, not FoxBin2Prg default<br/>2=Only read folder and subfolder of the file given by parameter<br/>3=Read no other file<br/>This is like<br/>0 Default \| Parameter file \| Default near FoxBin2Prg \| all other config files<br/>1 Default \| Parameter file \| Inheritance from root to parent of folder \| folder and subdirs<br/>2 Default \| Parameter file \| folder and subdirs<br/>3 Default \| Parameter file |
 |||
 | XXX_Conversion_Support | n | Defines the conversion operation per filetype |
 | | | For code:<br/> 0=No support,<br/>1=Generate _Text_ (Diff),<br/>2=Generate _Text_ and _Bin_ (Merge) |
@@ -142,9 +143,9 @@ The order is:
 3. Any configuration file drive root up to current folder
 3. Folder and subfolder of current folder. *This is, if called for a pjx, not only the pjx folder, any subfolder could have configuration file, valid for the files of this subfolder and it's subfolders.*
 
-If the _optional configuration file given by the parameter_ sets `InhibitInheritance` on a different value the 0, the chain of inheritance will be different, see above.
+If the _optional configuration file given by the parameter_ sets `InhibitInheritance` on a different value then 0, the chain of inheritance will be different, see [above](#inhibitinheritance).
 
-##### Note
+##### <a id="multinote">Note</a>
 Options will be read outside in, top to down.   
 If an option is defined multiple times, even in the same file, last occurance wins. There are some exceptions, see below.   
 
@@ -374,17 +375,39 @@ if you create a text file using your dbf filename and adding ".cfg".
 
 #### Syntax for filename.dbf.cfg contents
 ````
-"DBF_Conversion_Support: <4 for export only or 8 for bidirectional support>"
-"DBF_Conversion_Order: <C_Expression>"
-"DBF_Conversion_Condition: <C_Expression>"
+DBF_Conversion_Support: <4 for export only or 8 for bidirectional support>
+DBF_Conversion_Order: <C_Expression>
+DBF_Conversion_Condition: <C_Expression>
 ````
 
 #### Example: customers.dbf.cfg
 ````
-"DBF_Conversion_Support: 4"
-"DBF_Conversion_Order: cust_no"
-"DBF_Conversion_Condition: cust_no > 10"
+DBF_Conversion_Support: 4
+DBF_Conversion_Order: cust_no
+DBF_Conversion_Condition: cust_no > 10
 ````
+## Syntax and errors
+The syntax for the configuration files is
+```
+Keyword: value &&comment
+```
+- A keyword is only valid in the form `keyword:`
+- There are no capitalisation rules for a keyword
+- A keyword must not be the first char on the line, space and tab is allowed
+- The value might follow the colon are might use any number of space.
+- The value might be followed by spaces or tabs
+- An inline-comment starting with && will be ignored
+- Only values as listed above are valid
+- See [Note on multi config](#multinote) about multiple use of a single keyword   
+
+Ignores:
+- Any line not starting with a keyword will be ignored
+- Any line with a value not valid for the keyword will be ignored.
+
+Errors:
+- Any error in mispelled keyword or invalid value will silently fail.
+- Check debug options. Set Debug to 1 to create a log file. This will list all values read with the full chain of inheritance, see [Multi config](#multi-configuration), and the settings finaly used.
+
 
 ## Excluding directories
 It is possible to exclude directory structures from processing. Placing a **.FoxBin2Prg_Ignore** file into a directory will stop FoxBin2Prg from processing any file in this directory and it's subdirectories. The file must just exist and could otherwise be empty.   
@@ -399,4 +422,4 @@ This was set up to ignore the local GoFish_ settings and history folder, the fil
 This project is part of [VFPX](https://vfpx.github.io/).    
 
 ----
-Last changed: _2026/10/23_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
+Last changed: _2026/12/11_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
