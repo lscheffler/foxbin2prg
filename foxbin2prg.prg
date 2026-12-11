@@ -355,6 +355,7 @@
 * 13/11/2026	LScheffler	v1.21.07	Enhancement: New EXE icon (ToniKoehler)
 * 11/12/2026	ToniKoehler	v1.21.08	Bug Fix: Empty method of a member object is kept on the way back to the binary, an empty class method is dropped #141 (ToniKoehler)
 * 11/12/2026	ddTech		v1.21.08	Bug Fix: Fail to convert DBF with certain memo fields #147 (ddTech)
+* 11/12/2026	LScheffler	v1.21.08	Bug Fix: Table config (<table>.dbf.cfg): options silently ignored depending on trailing && comment #146 (ddTech)
 
 * </HISTORIAL DE CAMBIOS Y NOTAS IMPORTANTES>
 *
@@ -549,7 +550,8 @@
 * 23/10/2026	Oportorr			Bug REPORT v1.21.05	Reports with structure before VFP9 can not be converted, test fails (Oportorr https://github.com/fdbozzo/foxbin2prg/pull/135)
 * 02/10/2026	LScheffler			Bug REPORT v1.21.06 Losing PROTECTED and HIDDEN attribute on empty custom methods (ToniKoehler https://github.com/fdbozzo/foxbin2prg/pull/137)
 * 11/12/2026	ToniKoehler			Bug REPORT v1.21.07 Empty method of a member object is kept on the way back to the binary, an empty class method is dropped #141 (ToniKoehler)
-* 11/12/2026	ddTech				Bug REPORT v1.21.08 Fail to convert DBF with certain memo fields #147 (ddTech)
+* 11/12/2026	ddTech				Bug REPORT v1.21.07 Fail to convert DBF with certain memo fields #147 (ddTech)
+* 11/12/2026	LScheffler			Bug REPORT v1.21.07 Table config (<table>.dbf.cfg): options silently ignored depending on trailing && comment #146 (ddTech)
 
 * </TESTEO Y REPORTE DE BUGS (AGRADECIMIENTOS)>
 *
