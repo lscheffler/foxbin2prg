@@ -356,6 +356,7 @@
 * 11/12/2026	ToniKoehler	v1.21.08	Bug Fix: Empty method of a member object is kept on the way back to the binary, an empty class method is dropped #141 (ToniKoehler)
 * 11/12/2026	ddTech		v1.21.08	Bug Fix: Fail to convert DBF with certain memo fields #147 (ddTech)
 * 11/12/2026	LScheffler	v1.21.08	Bug Fix: Table config (<table>.dbf.cfg): options silently ignored depending on trailing && comment #146 (ddTech)
+* 12/12/2026	LScheffler	v1.21.07	Enhancement: Better debug options #148 (LScheffler)
 
 * </HISTORIAL DE CAMBIOS Y NOTAS IMPORTANTES>
 *
@@ -836,8 +837,8 @@ Lparameters tc_InputFile, tcType, tcTextName, tlGenText, tcDontShowErrors, tcDeb
 #Define C_FILETYPE_CONFIG			"C"
 
 *-- Bits for Debug
-#Define N_DEBUGBIT_ERR		0		&& Write error files
-#Define N_DEBUGBIT_LOG		1		&& Write log files
+#Define N_DEBUGBIT_LOG		0		&& Write log files
+#Define N_DEBUGBIT_ERR		1		&& Write error files
 #Define N_DEBUGBIT_STOP		2		&& Stop on error (On IDE)
 *-- Fin / End
 
@@ -3319,6 +3320,7 @@ Define Class c_foxbin2prg As Session
 						lo_CFG.n_ShowProgressbar		= Icase(Transform(tcDontShowProgress)=='0',1, Transform(tcDontShowProgress)=='1',0, 2)
 *!*	/Changed by: SF 18.06.2026
 					Endif
+
 					If Inlist( Transform(tcDontShowErrors), '0', '1' ) Then
 						lo_CFG.l_ShowErrors				= Not (Transform(tcDontShowErrors) == '1')
 					Endif
@@ -3625,13 +3627,15 @@ Define Class c_foxbin2prg As Session
 	Endfunc
 
 
-	Procedure get_DBF_Configuration(tc_InputFile As String, to_out_DBF_CFG As Object, tlGenerateLog As Boolean) As Integer
+	Procedure get_DBF_Configuration As Integer
 *---------------------------------------------------------------------------------------------------
 * PARÁMETROS:				(v=Pasar por valor | @=Pasar por referencia) (!=Obligatorio | ?=Opcional) (IN/OUT)
 * tc_InputFile				(@! IN    ) Ruta al archivo con Extensión para comprobar si tiene soporte de conversión
 * to_out_DBF_CFG			(@?    OUT) Objeto CFG del DBF indicado, con las propiedades que contenga el CFG y sus valores
 * RETORNO					(v?    OUT) Devuelve 0 si no existe el archivo CFG y 1 si lo encuentra
 *---------------------------------------------------------------------------------------------------
+		Lparameters  tc_InputFile As String, to_out_DBF_CFG As Object, tlGenerateLog As Boolean
+		
 		#If .F.
 			Local to_out_DBF_CFG As CL_DBF_CFG Of 'FOXBIN2PRG.PRG'
 		#Endif
@@ -3803,7 +3807,7 @@ Define Class c_foxbin2prg As Session
 			Do Case
 				Case '\' $ tcFileName And lcExt == 'DBF'
 					lcDir		= Justpath(tcFileName)
-					.get_DBF_Configuration(tcFileName, @loDBF_CFG)
+					.get_DBF_Configuration(tcFileName, @loDBF_CFG, .T.)
 				Case Not Empty(tcDir)
 					lcDir		= tcDir
 				Case Vartype( tcFileName ) = "C"
@@ -3866,7 +3870,7 @@ Define Class c_foxbin2prg As Session
 			Do Case
 				Case '\' $ tcFileName And lcExt == .c_DB2
 					lcDir		= Justpath(tcFileName)
-					.get_DBF_Configuration(tcFileName, @loDBF_CFG)
+					.get_DBF_Configuration(tcFileName, @loDBF_CFG, .T.)
 				Case Not Empty(tcDir)
 					lcDir		= tcDir
 				Case Vartype( tcFileName ) = "C"
@@ -5088,11 +5092,14 @@ Define Class c_foxbin2prg As Session
 				This.unloadProgressbarForm()
 				Cd (Justpath(This.c_CurDir))
 
+				If Bittest( This.n_Debug, N_DEBUGBIT_ERR  ) And lnCodError > 0 And Not Isnull(toEx) Then
+					This.writeErrorLog_Flush()
+				Endif
+
 				Do Case
 					Case Evl( lcInputFile_Type, C_FILETYPE_QUERYSUPPORT ) <> C_FILETYPE_QUERYSUPPORT ;
 							AND Atc('-SHOWMSG', ('-' + tcType)) > 0 ;
 							OR This.l_ShowErrors And lnCodError > 0 And Not Isnull(toEx)
-						This.writeErrorLog_Flush()
 
 						Do Case
 							Case lnCodError = 1098	&& User Error
@@ -5635,7 +5642,7 @@ Define Class c_foxbin2prg As Session
 							.changeFileAttribute( Forceext( .c_InputFile, .c_LB2 ), lcForceAttribs )
 
 						Case lcExtension = 'DBF'
-							lnFileCount	= .get_DBF_Configuration( Forceext(.c_InputFile, 'DBF'), @loDBF_CFG )
+							lnFileCount	= .get_DBF_Configuration( Forceext(.c_InputFile, 'DBF'), @loDBF_CFG, .T. )
 							If !Iif(Isnull(loDBF_CFG), Inlist(.n_DBF_Conversion_Support, 1, 2, 4, 8), Inlist(loDBF_CFG.n_DBF_Conversion_Support, 1, 2, 4, 8) )
 								Error (Textmerge(loLang.C_FILE_NAME_IS_NOT_SUPPORTED_LOC))
 							Endif
@@ -5727,7 +5734,7 @@ Define Class c_foxbin2prg As Session
 							.changeFileAttribute( Forceext( .c_InputFile, 'LBT' ), lcForceAttribs )
 
 						Case lcExtension = .c_DB2
-							lnFileCount	= .get_DBF_Configuration( Forceext(.c_InputFile, 'DBF'), @loDBF_CFG )
+							lnFileCount	= .get_DBF_Configuration( Forceext(.c_InputFile, 'DBF'), @loDBF_CFG, .T. )
 							If !Iif(Isnull(loDBF_CFG), Inlist(.n_DBF_Conversion_Support, 2, 8), Inlist(loDBF_CFG.n_DBF_Conversion_Support, 2, 8) ) 
 *-- Soporte txt-2-bin habilitado
 								Error (Textmerge(loLang.C_FILE_NAME_IS_NOT_SUPPORTED_LOC))
@@ -31931,9 +31938,10 @@ Define Class CL_LANG As Custom
 					    <<>> 2., optional FOXBIN2PRG.CFG in folder of FOXBIN2PRG.EXE
 					    <<>>  or, if defined, a config file given by a parameter calling FOXBIN2PRG
 					    <<>>      if used, the InhibitInheritance setting controls if other config files will be evaluated (default)
-					    <<>> 3., optional FOXBIN2PRG.CFG in root of working directory
-					    <<>> 4., optional FOXBIN2PRG.CFG in every folder up to the working directory
-					    <<>> 5., optional Special settings per single DBF's (Syntax: <TableName>.dbf.cfg in tables folder)
+					    <<>> 3., parameters
+					    <<>> 4., optional FOXBIN2PRG.CFG in root of working directory
+					    <<>> 5., optional FOXBIN2PRG.CFG in every folder up to the working directory
+					    <<>> 6., optional Special settings per single DBF's (Syntax: <TableName>.dbf.cfg in tables folder)
 						<<>>
 					    <<>> Some Parameter calling FOXBIN2PRG.EXE overturn this settings (except Defaults)
 						<<>>****************************************************************************************************************
@@ -32294,9 +32302,10 @@ Define Class CL_LANG As Custom
 					    <<>> 2., optional FOXBIN2PRG.CFG in folder of FOXBIN2PRG.EXE
 					    <<>>  or, if defined, a config file given by a parameter calling FOXBIN2PRG
 					    <<>>      if used, the InhibitInheritance setting controls if other config files will be evaluated (default)
-					    <<>> 3., optional FOXBIN2PRG.CFG in root of working directory
-					    <<>> 4., optional FOXBIN2PRG.CFG in every folder up to the working directory
-					    <<>> 5., optional Special settings per single DBF's (Syntax: <TableName>.dbf.cfg in tables folder)
+					    <<>> 3., parameters
+					    <<>> 4., optional FOXBIN2PRG.CFG in root of working directory
+					    <<>> 5., optional FOXBIN2PRG.CFG in every folder up to the working directory
+					    <<>> 6., optional Special settings per single DBF's (Syntax: <TableName>.dbf.cfg in tables folder)
 						<<>>
 					    <<>> Some Parameter calling FOXBIN2PRG.EXE overturn this settings (except Defaults)
 						<<>>****************************************************************************************************************
@@ -32657,9 +32666,10 @@ Define Class CL_LANG As Custom
 					    <<>> 2., optional FOXBIN2PRG.CFG im Vereichnis aus dem FOXBIN2PRG.EXE startet
 					    <<>>   Oder, wenn definiert, eine Konfigurationsdatei die per Parameter an FOXBIN2PRG übergeben wurde.
 					    <<>>       Wird diese genutzt, steuert die Einstellung InhibitInheritance, ob folgende Konfigurationsdateien ausgewertet werden.  (default)
-					    <<>> 3., optional FOXBIN2PRG.CFG in der Wurzel des Arbeitsverzeichnises
-					    <<>> 4., optional FOXBIN2PRG.CFG in jedem Verzeichnis bis zum Arbeitsverzeichnis
-					    <<>> 5., optional Es können spezielle Einstellungen für einzelne DBF's erzeugt werden (Syntax: <TableName>.dbf.cfg im Verzeichnis der Tabelle)
+					    <<>> 3., parameter
+					    <<>> 4., optional FOXBIN2PRG.CFG in der Wurzel des Arbeitsverzeichnises
+					    <<>> 5., optional FOXBIN2PRG.CFG in jedem Verzeichnis bis zum Arbeitsverzeichnis
+					    <<>> 6., optional Es können spezielle Einstellungen für einzelne DBF's erzeugt werden (Syntax: <TableName>.dbf.cfg im Verzeichnis der Tabelle)
 						<<>>
 					    <<>> Einige Parameter im Aufruf von FOXBIN2PRG.EXE übersteueren diese Vorgaben (bis auf die Defaults)
 						<<>>****************************************************************************************************************
@@ -33046,9 +33056,10 @@ Define Class CL_LANG As Custom
 					    <<>> 2., optional FOXBIN2PRG.CFG in folder of FOXBIN2PRG.EXE
 					    <<>>  or, if defined, a config file given by a parameter calling FOXBIN2PRG
 					    <<>>      if used, the InhibitInheritance setting controls if other config files will be evaluated (default). See below.
-					    <<>> 3., optional FOXBIN2PRG.CFG in root of working directory
-					    <<>> 4., optional FOXBIN2PRG.CFG in every folder up to the working directory
-					    <<>> 5., optional Special settings per single DBF's (Syntax: <TableName>.dbf.cfg in tables folder)
+					    <<>> 3., parameters
+					    <<>> 4., optional FOXBIN2PRG.CFG in root of working directory
+					    <<>> 5., optional FOXBIN2PRG.CFG in every folder up to the working directory
+					    <<>> 6., optional Special settings per single DBF's (Syntax: <TableName>.dbf.cfg in tables folder)
 						<<>>
 					    <<>> Some Parameter calling FOXBIN2PRG.EXE overturn this settings (except Defaults)
 						<<>>****************************************************************************************************************
