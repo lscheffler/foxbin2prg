@@ -578,7 +578,11 @@
 * tcTextName				(v? IN    ) Nombre del archivo texto. (Solo para compatibilidad con Visual SourceSafe)
 * tlGenText					(v? IN    ) .T.=Genera Texto, .F.=Genera Binario. (Solo para compatibilidad con Visual SourceSafe)
 * tcDontShowErrors			(v? IN    ) '1' para NO mostrar errores con MESSAGEBOX
-* tcDebug					(v? IN    ) '1' para depurar en el sitio donde ocurre el error (solo modo desarrollo)
+* tcDebug					(v? IN    ) Bitwise debug flag, bits may be added
+*										Bit 0 Activate individual log <file>.Log
+*										Bit 1 Activate individual err <file>.err
+*										Bit 2 If run from IDE, stop on error, even on intended ones (e.g file not procesed by config)
+*						                Value 0 turns all off
 * tcDontShowProgress		(v? IN    ) '1' para NO mostrar la ventana de progreso
 * tcOriginalFileName		(v? IN    ) Sirve para los casos en los que inputFile es un nombre temporal y se quiere generar
 *							            el nombre correcto dentro de la versión texto (por ej: en los PJ2 y las cabeceras)
@@ -607,7 +611,11 @@
 * tc_OutputFile		(v? IN    ) file to create
 * tcCFG_File		(v? IN    ) Config file. If a config file is set, the normal chain of inheritance is reset and this file is read atop of the defaults
 *								Normal inheritance may or may not run, see setting AllowInheritance
-* tcDebug			(v? IN    ) '1' write debug log (posiibly to GETENV("TEMP") )
+* tcDebug			(v? IN    ) Bitwise debug flag, bits may be added
+*								Bit 0 Activate individual log <file>.Log
+*								Bit 1 Activate individual err <file>.err
+*								Bit 2 If run from IDE, stop on error, even on intended ones (e.g file not procesed by config)
+*				                Value 0 turns all off
 *---------------------------------------------------------------------------------------------------
 *** LScheffler 2023-08-06: added option to output version number
 * Usage 3
@@ -2489,7 +2497,11 @@ Define Class c_foxbin2prg As Session
 * tcDontShowProgress		(v? IN    ) '1' para inhabilitar la barra de progreso
 * tcDontShowErrors			(v? IN    ) '1' para no mostrar mensajes de error (MESSAGEBOX)
 * tcNoTimestamps			(v? IN    ) Indica si se debe anular el timestamp ('1') o no ('0' ó vacío)
-* tcDebug					(v? IN    ) '1' para habilitar modo debug (SOLO DESARROLLO)
+* tcDebug					(v? IN    ) Bitwise debug flag, bits may be added
+*										Bit 0 Activate individual log <file>.Log
+*										Bit 1 Activate individual err <file>.err
+*										Bit 2 If run from IDE, stop on error, even on intended ones (e.g file not procesed by config)
+*						                Value 0 turns all off
 * tcRecompile				(v? IN    ) Indica recompilar ('1') el binario una vez regenerado. [Cambio de funcionamiento por defecto]
 *										Este cambio es para ganar tiempo, velocidad y seguridad. Además la recompilación que hace FoxBin2Prg
 *										se hace desde el directorio del archivo, con lo que las referencias relativas pueden
@@ -2523,7 +2535,7 @@ Define Class c_foxbin2prg As Session
 		Try
 				With This As c_foxbin2prg Of 'FOXBIN2PRG.PRG'
 
-					If Inlist( Transform(tcDebug), '0', '1', '2' ) Then
+					If Inlist( Transform(tcDebug), '0', '1', '2', '3', '4', '5', '6', '7' ) Then
 					 .writeLog( C_TAB + ' > Parameter tcDebug: ' + tcDebug +;
 					  IIF(ISNULL(This.n_DebugP), "", ", will be ignored, second use of parameter. Using: " + TRANSFORM(This.n_DebugP) )+CR_LF )
 					 IF ISNULL(This.n_DebugP) THEN
@@ -2902,7 +2914,8 @@ Define Class c_foxbin2prg As Session
 									Endcase
 								Case Left( laConfig(m.I), 6 ) == Lower('Debug:')
 									lcValue	= Alltrim( Substr( laConfig(m.I), 7 ) )
-									If Not Inlist( Transform(tcDebug), '0', '1' ) And Inlist( lcValue, '0', '1', '2', '3', '4', '5', '6', '7' ) Then
+									If Not Inlist( Transform(tcDebug), '0', '1', '2', '3', '4', '5', '6', '7');
+									 And Inlist( lcValue, '0', '1', '2', '3', '4', '5', '6', '7' ) Then
 										IF ISNULL(This.n_DebugP) THEN
 										 lo_CFG.n_Debug	= Int(Val(lcValue))
 										ENDIF &&ISNULL(This.n_DebugP) 
@@ -3948,7 +3961,11 @@ Define Class c_foxbin2prg As Session
 * tcTextName				(v? IN    ) Nombre del archivo texto. (Solo para compatibilidad con Visual SourceSafe)
 * tlGenText					(v? IN    ) .T.=Genera Texto, .F.=Genera Binario. (Solo para compatibilidad con Visual SourceSafe)
 * tcDontShowErrors			(v? IN    ) '1' para no mostrar mensajes de error (MESSAGEBOX)
-* tcDebug					(v? IN    ) '1' para habilitar modo debug (SOLO DESARROLLO)
+* tcDebug					(v? IN    ) Bitwise debug flag, bits may be added
+*										Bit 0 Activate individual log <file>.Log
+*										Bit 1 Activate individual err <file>.err
+*										Bit 2 If run from IDE, stop on error, even on intended ones (e.g file not procesed by config)
+*						                Value 0 turns all off
 * tcDontShowProgress		(v? IN    ) '1' para inhabilitar la barra de progreso
 * toModulo					(@?    OUT) Referencia de objeto del módulo generado (para Unit Testing)
 * toEx						(@?    OUT) Objeto con información del error
@@ -5877,7 +5894,7 @@ Define Class c_foxbin2prg As Session
 *-- updateProcessedFile( tcProcessed, tcHasErrors, tcSupported, tcReserved )
 				This.updateProcessedFile( lnIDInputFile, '', '', 'E1' )
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) Then
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) Then
 					If _vfp.StartMode = 0
 					Set Step On
 					Endif
@@ -5912,7 +5929,11 @@ Define Class c_foxbin2prg As Session
 *---------------------------------------------------------------------------------------------------
 * PARÁMETROS:		(v=Pasar por valor | @=Pasar por referencia) (!=Obligatorio | ?=Opcional) (IN/OUT)
 * tcDir				(@? IN    ) Directorio del que devolver su configuración
-* tcDebug			(v? IN    ) '1' write debug log (posiibly to GETENV("TEMP") )
+* tcDebug			(v? IN    ) Bitwise debug flag, bits may be added
+*								Bit 0 Activate individual log <file>.Log
+*								Bit 1 Activate individual err <file>.err
+*								Bit 2 If run from IDE, stop on error, even on intended ones (e.g file not procesed by config)
+*					            Value 0 turns all off
 * tcCFG_File		(v? IN    ) Config file. If a config file is set, the normal chain of inheritance is reset and this file is read atop of the defaults
 *										Normal inheritance may or may not run, see setting InhibitInheritance
 * RETORNO			(@?    OUT) Objeto CFG
@@ -6403,7 +6424,7 @@ Define Class c_foxbin2prg As Session
 *-- updateProcessedFile( tcProcessed, tcHasErrors, tcSupported, tcReserved )
 *THIS.updateProcessedFile( lnIDInputFile, '', '', 'E1' )
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) Then
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) Then
 					If _vfp.StartMode = 0
 						Set Step On
 					Endif
@@ -6617,7 +6638,7 @@ Define Class c_foxbin2prg As Session
 				Endwith
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) Then
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) Then
 					If _vfp.StartMode = 0
 						Set Step On
 					Endif
@@ -8007,7 +8028,7 @@ Define Class c_conversor_base As Custom
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -8070,7 +8091,7 @@ Define Class c_conversor_base As Custom
 			Catch To loEx
 				lnCodError	= loEx.ErrorNo
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -8464,7 +8485,7 @@ Define Class c_conversor_base As Custom
 				Endwith
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -8544,7 +8565,7 @@ Define Class c_conversor_base As Custom
 
 			Catch To loEx
 				loEx.UserValue = loEx.UserValue + Textmerge('I=<<I>>, lcMetadatos="<<lcMetadatos>>", tcLineWithMetadata="<<tcLineWithMetadata>>"') + CR_LF
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -8844,7 +8865,7 @@ Define Class c_conversor_base As Custom
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -9215,7 +9236,7 @@ Define Class c_conversor_base As Custom
 				Endcase
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -9390,7 +9411,7 @@ Define Class c_conversor_base As Custom
 
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -9531,7 +9552,7 @@ Define Class c_conversor_base As Custom
 			Catch To loEx
 				loEx.UserValue	= 'lcPropsFile = ' + lcPropsFile
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -10189,7 +10210,7 @@ Define Class c_conversor_prg_a_bin As c_conversor_base
 				Endif && toClase._Prop_Count > 0
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -10707,7 +10728,7 @@ Define Class c_conversor_prg_a_bin As c_conversor_base
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -10800,7 +10821,7 @@ Define Class c_conversor_prg_a_bin As c_conversor_base
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -10974,7 +10995,7 @@ Define Class c_conversor_prg_a_bin As c_conversor_base
 
 			Catch To loEx
 				loEx.UserValue = loEx.UserValue + Textmerge('Source line=<<I>>') + CR_LF
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -11078,7 +11099,7 @@ Define Class c_conversor_prg_a_bin As c_conversor_base
 			Catch To loEx
 				lnCodError	= loEx.ErrorNo
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -11168,7 +11189,7 @@ Define Class c_conversor_prg_a_bin As c_conversor_base
 			Catch To loEx
 				lnCodError	= loEx.ErrorNo
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -11357,7 +11378,7 @@ Define Class c_conversor_prg_a_bin As c_conversor_base
 					Endwith && THIS
 
 				Catch To loEx
-					If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+					If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 						Set Step On
 					Endif
 
@@ -11503,7 +11524,7 @@ Define Class c_conversor_prg_a_bin As c_conversor_base
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -11872,7 +11893,7 @@ Define Class c_conversor_prg_a_bin As c_conversor_base
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -11953,7 +11974,7 @@ Define Class c_conversor_prg_a_bin As c_conversor_base
 				Endwith	&& THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -12062,7 +12083,7 @@ Define Class c_conversor_prg_a_bin As c_conversor_base
 				Endwith	&& THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -12402,7 +12423,7 @@ Define Class c_conversor_prg_a_vcx As c_conversor_prg_a_bin
 
 
 			Catch To toEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -12741,7 +12762,7 @@ Define Class c_conversor_prg_a_vcx As c_conversor_prg_a_bin
 				lnCodError	= loEx.ErrorNo
 				toFoxBin2Prg.updateProcessedFile( 0, '', '', 'E1' )
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -12909,7 +12930,7 @@ Define Class c_conversor_prg_a_scx As c_conversor_prg_a_bin
 
 
 			Catch To toEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -13155,7 +13176,7 @@ Define Class c_conversor_prg_a_scx As c_conversor_prg_a_bin
 			Catch To loEx
 				toFoxBin2Prg.updateProcessedFile( 0, '', '', 'E1' )
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -13256,7 +13277,7 @@ Define Class c_conversor_prg_a_pjx As c_conversor_prg_a_bin
 
 
 			Catch To toEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -13393,7 +13414,7 @@ Define Class c_conversor_prg_a_pjx As c_conversor_prg_a_bin
 				lnCodError	= loEx.ErrorNo
 				toFoxBin2Prg.updateProcessedFile( 0, '', '', 'E1' )
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -13486,7 +13507,7 @@ Define Class c_conversor_prg_a_pjx As c_conversor_prg_a_bin
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -13582,7 +13603,7 @@ Define Class c_conversor_prg_a_pjx As c_conversor_prg_a_bin
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -13637,7 +13658,7 @@ Define Class c_conversor_prg_a_pjx As c_conversor_prg_a_bin
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -13692,7 +13713,7 @@ Define Class c_conversor_prg_a_pjx As c_conversor_prg_a_bin
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -13754,7 +13775,7 @@ Define Class c_conversor_prg_a_pjx As c_conversor_prg_a_bin
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -13817,7 +13838,7 @@ Define Class c_conversor_prg_a_pjx As c_conversor_prg_a_bin
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -13880,7 +13901,7 @@ Define Class c_conversor_prg_a_pjx As c_conversor_prg_a_bin
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -13943,7 +13964,7 @@ Define Class c_conversor_prg_a_pjx As c_conversor_prg_a_bin
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -14010,7 +14031,7 @@ Define Class c_conversor_prg_a_pjx As c_conversor_prg_a_bin
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -14104,7 +14125,7 @@ Define Class c_conversor_prg_a_frx As c_conversor_prg_a_bin
 			Catch To loEx
 				lnCodError	= loEx.ErrorNo
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -14209,7 +14230,7 @@ Define Class c_conversor_prg_a_frx As c_conversor_prg_a_bin
 				lnCodError	= loEx.ErrorNo
 				toFoxBin2Prg.updateProcessedFile( 0, '', '', 'E1' )
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -14275,7 +14296,7 @@ Define Class c_conversor_prg_a_frx As c_conversor_prg_a_bin
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -14340,7 +14361,7 @@ Define Class c_conversor_prg_a_frx As c_conversor_prg_a_bin
 					loEx.UserValue	= 'PropName=[' + Transform(tcPropName) + '], Value=[' + Transform(lcValue) + ']'
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -14394,7 +14415,7 @@ Define Class c_conversor_prg_a_frx As c_conversor_prg_a_bin
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -14484,7 +14505,7 @@ Define Class c_conversor_prg_a_frx As c_conversor_prg_a_bin
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -14633,7 +14654,7 @@ Define Class c_conversor_prg_a_dbf As c_conversor_prg_a_bin
 			Catch To loEx
 				lnCodError	= loEx.ErrorNo
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -14782,7 +14803,7 @@ Define Class c_conversor_prg_a_dbf As c_conversor_prg_a_bin
 				loEx.UserValue	= 'lcFieldDef="' + Transform(lcFieldDef) + '"' + CR_LF ;
 					+ 'lcCreateTable="' + Transform(lcCreateTable) + '"'
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -14911,7 +14932,7 @@ Define Class c_conversor_prg_a_dbf As c_conversor_prg_a_bin
 				toFoxBin2Prg.updateProcessedFile( 0, '', '', 'E1' )
 				loEx.UserValue	= 'lcIndex="' + Transform(lcIndex) + '"'
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -14976,7 +14997,7 @@ Define Class c_conversor_prg_a_dbf As c_conversor_prg_a_bin
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -15244,7 +15265,7 @@ Define Class c_conversor_prg_a_dbc As c_conversor_prg_a_bin
 			Catch To loEx
 				lnCodError	= loEx.ErrorNo
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -15308,7 +15329,7 @@ Define Class c_conversor_prg_a_dbc As c_conversor_prg_a_bin
 				lnCodError	= loEx.ErrorNo
 				toFoxBin2Prg.updateProcessedFile( 0, '', '', 'E1' )
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -15390,7 +15411,7 @@ Define Class c_conversor_prg_a_dbc As c_conversor_prg_a_bin
 				Endwith	&& THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -15460,7 +15481,7 @@ Define Class c_conversor_prg_a_dbc As c_conversor_prg_a_bin
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -15604,7 +15625,7 @@ Define Class c_conversor_prg_a_mnx As c_conversor_prg_a_bin
 			Catch To loEx
 				lnCodError	= loEx.ErrorNo
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -15668,7 +15689,7 @@ Define Class c_conversor_prg_a_mnx As c_conversor_prg_a_bin
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -15715,7 +15736,7 @@ Define Class c_conversor_prg_a_mnx As c_conversor_prg_a_bin
 				lnCodError	= loEx.ErrorNo
 				toFoxBin2Prg.updateProcessedFile( 0, '', '', 'E1' )
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -15904,7 +15925,7 @@ Define Class c_conversor_bin_a_prg As c_conversor_base
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -15986,7 +16007,7 @@ Define Class c_conversor_bin_a_prg As c_conversor_base
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -16065,7 +16086,7 @@ Define Class c_conversor_bin_a_prg As c_conversor_base
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -16225,7 +16246,7 @@ Define Class c_conversor_bin_a_prg As c_conversor_base
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -16430,7 +16451,7 @@ Define Class c_conversor_bin_a_prg As c_conversor_base
 				lcMethod	= Substr(lcMethod,3)	&& Quito el primer ENTER (CR+LF)
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -16462,7 +16483,7 @@ Define Class c_conversor_bin_a_prg As c_conversor_base
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -16501,7 +16522,7 @@ Define Class c_conversor_bin_a_prg As c_conversor_base
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -16644,7 +16665,7 @@ Define Class c_conversor_bin_a_prg As c_conversor_base
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -16887,7 +16908,7 @@ Define Class c_conversor_bin_a_prg As c_conversor_base
 				Endfor
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -16976,7 +16997,7 @@ Define Class c_conversor_bin_a_prg As c_conversor_base
 				Endwith
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -17098,7 +17119,7 @@ Define Class c_conversor_bin_a_prg As c_conversor_base
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -17516,7 +17537,7 @@ Define Class c_conversor_bin_a_prg As c_conversor_base
 				ENDTEXT
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -17593,7 +17614,7 @@ Define Class c_conversor_bin_a_prg As c_conversor_base
 *ENDIF
 
 *!*			CATCH TO loEx
-*!*				IF Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) AND _VFP.STARTMODE = 0
+*!*				IF Bittest( This.n_Debug, N_DEBUGBIT_STOP ) AND _VFP.STARTMODE = 0
 *!*					SET STEP ON
 *!*				ENDIF
 
@@ -18098,7 +18119,7 @@ Define Class c_conversor_vcx_a_prg As c_conversor_bin_a_prg
 			Catch To toEx
 				This.set_UserValue(@toEx)
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -18467,7 +18488,7 @@ Define Class c_conversor_scx_a_prg As c_conversor_bin_a_prg
 			Catch To toEx
 				This.set_UserValue(@toEx)
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -18869,7 +18890,7 @@ Define Class c_conversor_pjx_a_prg As c_conversor_bin_a_prg
 
 				Endcase
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -19022,7 +19043,7 @@ Define Class c_conversor_pjx_a_prg As c_conversor_bin_a_prg
 						toEx.UserValue	= toEx.UserValue + loLang.C_DUPLICATED_FILE_LOC + ': ' + loReg.Name
 				Endcase
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -19512,7 +19533,7 @@ Define Class c_conversor_pjm_a_prg As c_conversor_bin_a_prg
 						toEx.UserValue	= toEx.UserValue + loLang.C_DUPLICATED_FILE_LOC + ': ' + loReg.Name
 				Endcase
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -19726,7 +19747,7 @@ INTO CURSOR TABLABIN_0 READWRITE
 			Catch To toEx
 				This.set_UserValue(@toEx)
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -19940,7 +19961,7 @@ Define Class c_conversor_dbf_a_prg As c_conversor_bin_a_prg
 *!*			+ UPPER(JUSTSTEM(THIS.c_InputFile)) + '.campo tag nombreclave)'
 
 					Endcase
-					If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+					If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 						Set Step On
 					Endif
 
@@ -20180,7 +20201,7 @@ Define Class c_conversor_dbc_a_prg As c_conversor_bin_a_prg
 			Catch To toEx
 				This.set_UserValue(@toEx)
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -20292,7 +20313,7 @@ Define Class c_conversor_mnx_a_prg As c_conversor_bin_a_prg
 			Catch To toEx
 				This.set_UserValue(@toEx)
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -20390,7 +20411,7 @@ Define Class c_conversor_fky_a_prg As c_conversor_bin_a_prg
 			Catch To toEx
 				This.set_UserValue(@toEx)
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -20489,7 +20510,7 @@ Define Class c_conversor_mem_a_prg As c_conversor_bin_a_prg
 			Catch To toEx
 				This.set_UserValue(@toEx)
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -20539,7 +20560,8 @@ Define Class CL_CUS_BASE As Custom
 		Set Safety Off
 		Set TablePrompt Off
 
-		This.n_Debug	= Iif(_vfp.StartMode=0, 1, 0)
+*SF 2026/12/12 allways off
+*		This.n_Debug	= Iif(_vfp.StartMode=0, 1, 0)
 *		This.n_Debug	= Iif(_vfp.StartMode=0, BITSET(0, N_DEBUGBIT_STOP ), 0)
 
 	Endproc
@@ -20716,7 +20738,8 @@ Define Class CL_COL_BASE As Collection
 		Set Safety Off
 		Set TablePrompt Off
 
-		This.n_Debug	= Iif(_vfp.StartMode=0, 1, 0)
+*SF 2026/12/12 allways off
+*		This.n_Debug	= Iif(_vfp.StartMode=0, 1, 0)
 *		This.n_Debug	= Iif(_vfp.StartMode=0, BITSET(0, N_DEBUGBIT_STOP ), 0)
 	Endproc
 
@@ -21532,7 +21555,7 @@ Define Class CL_PROJECT As CL_COL_BASE
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -21577,7 +21600,7 @@ Define Class CL_PROJECT As CL_COL_BASE
 			Catch To loEx
 				lnCodError	= loEx.ErrorNo
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -21623,7 +21646,7 @@ Define Class CL_PROJECT As CL_COL_BASE
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -21664,7 +21687,7 @@ Define Class CL_PROJECT As CL_COL_BASE
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -21966,7 +21989,7 @@ Define Class CL_DBC_BASE As CL_CUS_BASE
 
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -22393,7 +22416,7 @@ Define Class CL_DBC_BASE As CL_CUS_BASE
 
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -22460,7 +22483,7 @@ Define Class CL_DBC_BASE As CL_CUS_BASE
 
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -22526,7 +22549,7 @@ Define Class CL_DBC_BASE As CL_CUS_BASE
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -22583,7 +22606,7 @@ Define Class CL_DBC_BASE As CL_CUS_BASE
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -22641,7 +22664,7 @@ Define Class CL_DBC_BASE As CL_CUS_BASE
 
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -22823,7 +22846,7 @@ Define Class CL_DBC_BASE As CL_CUS_BASE
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -22989,7 +23012,7 @@ Define Class CL_DBC As CL_DBC_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', PropName=[' + Transform(lcPropName) + '], Value=[' + Transform(lcValue) + ']'
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -23089,7 +23112,7 @@ Define Class CL_DBC As CL_DBC_BASE
 
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -23176,7 +23199,7 @@ Define Class CL_DBC As CL_DBC_BASE
 
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -23280,7 +23303,7 @@ Define Class CL_DBC_CONNECTIONS As CL_DBC_COL_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine)
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -23337,7 +23360,7 @@ Define Class CL_DBC_CONNECTIONS As CL_DBC_COL_BASE
 				Endwith
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -23388,7 +23411,7 @@ Define Class CL_DBC_CONNECTIONS As CL_DBC_COL_BASE
 				Endwith
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -23503,7 +23526,7 @@ Define Class CL_DBC_CONNECTION As CL_DBC_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine) + ', PropName=[' + Transform(lcPropName) + '], Value=[' + Transform(lcValue) + ']'
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -23555,7 +23578,7 @@ Define Class CL_DBC_CONNECTION As CL_DBC_BASE
 				Endwith
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -23684,7 +23707,7 @@ Define Class CL_DBC_TABLES As CL_DBC_COL_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine)
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -23746,7 +23769,7 @@ Define Class CL_DBC_TABLES As CL_DBC_COL_BASE
 					loEx.UserValue	= loEx.UserValue + CR_LF + "loTable._Name = " + Transform(loTable._Name)
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -23800,7 +23823,7 @@ Define Class CL_DBC_TABLES As CL_DBC_COL_BASE
 				Endwith
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -23930,7 +23953,7 @@ Define Class CL_DBC_TABLE As CL_DBC_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine) + ', PropName=[' + Transform(lcPropName) + '], Value=[' + Transform(lcValue) + ']'
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -24003,7 +24026,7 @@ Define Class CL_DBC_TABLE As CL_DBC_BASE
 			Catch To loEx
 				loEx.UserValue	= loEx.UserValue + CR_LF + "tcTable = " + Rtrim(Transform(tcTable))
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -24162,7 +24185,7 @@ Define Class CL_DBC_FIELDS_DB As CL_DBC_COL_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine)
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -24219,7 +24242,7 @@ Define Class CL_DBC_FIELDS_DB As CL_DBC_COL_BASE
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -24298,7 +24321,7 @@ Define Class CL_DBC_FIELDS_DB As CL_DBC_COL_BASE
 					loEx.UserValue	= loEx.UserValue + CR_LF + "tcTable = " + Rtrim(Transform(tcTable)) + ", loField._Name = " + Transform(loField._Name)
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -24359,7 +24382,7 @@ Define Class CL_DBC_FIELDS_DB As CL_DBC_COL_BASE
 				Endwith
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -24460,7 +24483,7 @@ Define Class CL_DBC_FIELD_DB As CL_DBC_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine) + ', PropName=[' + Transform(lcPropName) + '], Value=[' + Transform(lcValue) + ']'
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -24509,7 +24532,7 @@ Define Class CL_DBC_FIELD_DB As CL_DBC_BASE
 			Catch To loEx
 				loEx.UserValue	= loEx.UserValue + CR_LF + "tcTable = " + Rtrim(Transform(tcTable)) + ", tcField = " + Rtrim(Transform(tcField))
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -24627,7 +24650,7 @@ Define Class CL_DBC_INDEXES_DB As CL_DBC_COL_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine)
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -24686,7 +24709,7 @@ Define Class CL_DBC_INDEXES_DB As CL_DBC_COL_BASE
 					loEx.UserValue	= loEx.UserValue + CR_LF + "loIndex._Name = " + Rtrim(loIndex._Name)
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -24746,7 +24769,7 @@ Define Class CL_DBC_INDEXES_DB As CL_DBC_COL_BASE
 				Endwith
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -24833,7 +24856,7 @@ Define Class CL_DBC_INDEX_DB As CL_DBC_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine) + ', PropName=[' + Transform(lcPropName) + '], Value=[' + Transform(lcValue) + ']'
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -24873,7 +24896,7 @@ Define Class CL_DBC_INDEX_DB As CL_DBC_BASE
 			Catch To loEx
 				loEx.UserValue	= loEx.UserValue + CR_LF + "tcIndex = " + Rtrim(Transform(tcIndex))
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -24981,7 +25004,7 @@ Define Class CL_DBC_VIEWS As CL_DBC_COL_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine)
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -25042,7 +25065,7 @@ Define Class CL_DBC_VIEWS As CL_DBC_COL_BASE
 					loEx.UserValue	= loEx.UserValue + CR_LF + "loView._Name = " + Rtrim(loView._Name)
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -25102,7 +25125,7 @@ Define Class CL_DBC_VIEWS As CL_DBC_COL_BASE
 				Endwith
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -25272,7 +25295,7 @@ Define Class CL_DBC_VIEW As CL_DBC_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine) + ', PropName=[' + Transform(lcPropName) + '], Value=[' + Transform(lcValue) + ']'
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -25372,7 +25395,7 @@ Define Class CL_DBC_VIEW As CL_DBC_BASE
 			Catch To loEx
 				loEx.UserValue	= loEx.UserValue + CR_LF + "tcView = " + Rtrim(Transform(tcView))
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -25573,7 +25596,7 @@ Define Class CL_DBC_FIELDS_VW As CL_DBC_COL_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine)
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -25631,7 +25654,7 @@ Define Class CL_DBC_FIELDS_VW As CL_DBC_COL_BASE
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -25708,7 +25731,7 @@ Define Class CL_DBC_FIELDS_VW As CL_DBC_COL_BASE
 					loEx.UserValue	= loEx.UserValue + CR_LF + "loField._Name = " + Rtrim(loField._Name)
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -25769,7 +25792,7 @@ Define Class CL_DBC_FIELDS_VW As CL_DBC_COL_BASE
 				Endwith
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -25879,7 +25902,7 @@ Define Class CL_DBC_FIELD_VW As CL_DBC_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine) + ', PropName=[' + Transform(lcPropName) + '], Value=[' + Transform(lcValue) + ']'
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -25929,7 +25952,7 @@ Define Class CL_DBC_FIELD_VW As CL_DBC_BASE
 			Catch To loEx
 				loEx.UserValue	= loEx.UserValue + CR_LF + "tcView.tcField = " + Transform(tcView) + '.' + Transform(tcField)
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -26055,7 +26078,7 @@ Define Class CL_DBC_RELATIONS As CL_DBC_COL_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine)
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -26109,7 +26132,7 @@ Define Class CL_DBC_RELATIONS As CL_DBC_COL_BASE
 				Endwith
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -26172,7 +26195,7 @@ Define Class CL_DBC_RELATIONS As CL_DBC_COL_BASE
 				Endwith
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -26259,7 +26282,7 @@ Define Class CL_DBC_RELATION As CL_DBC_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine) + ', PropName=[' + Transform(lcPropName) + '], Value=[' + Transform(lcValue) + ']'
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -26302,7 +26325,7 @@ Define Class CL_DBC_RELATION As CL_DBC_BASE
 				Endwith
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -26512,7 +26535,7 @@ Define Class CL_DBF_TABLE As CL_CUS_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', PropName=[' + Transform(lcPropName) + '], Value=[' + Transform(lcValue) + ']'
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -26667,7 +26690,7 @@ Define Class CL_DBF_TABLE As CL_CUS_BASE
 
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -26749,7 +26772,7 @@ Define Class CL_DBF_FIELDS As CL_COL_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine)
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -26812,7 +26835,7 @@ Define Class CL_DBF_FIELDS As CL_COL_BASE
 
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -26925,7 +26948,7 @@ Define Class CL_DBF_FIELD As CL_CUS_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine) + ', PropName=[' + Transform(lcPropName) + '], Value=[' + Transform(lcValue) + ']'
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -26976,7 +26999,7 @@ Define Class CL_DBF_FIELD As CL_CUS_BASE
 
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -27037,7 +27060,7 @@ Define Class CL_DBF_INDEXES As CL_COL_BASE
 
 			Catch To loEx
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -27093,7 +27116,7 @@ Define Class CL_DBF_INDEXES As CL_COL_BASE
 
 			Catch To loEx
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -27150,7 +27173,7 @@ Define Class CL_DBF_INDEXES As CL_COL_BASE
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -27307,7 +27330,7 @@ Define Class CL_DBF_INDEXES As CL_COL_BASE
 								toFoxBin2Prg.writeLog( loLang.C_INDEX2TXT_NOTTHISTABLE_LOC + m.lcIndexFile)
 
 							Catch To m.loEx
-								If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+								If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 									Set Step On
 								Endif
 
@@ -27332,7 +27355,7 @@ Define Class CL_DBF_INDEXES As CL_COL_BASE
 * /LScheffler
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -27427,7 +27450,7 @@ Define Class CL_DBF_INDEX As CL_CUS_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine) + ', PropName=[' + Transform(lcPropName) + '], Value=[' + Transform(lcValue) + ']'
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -27471,7 +27494,7 @@ Define Class CL_DBF_INDEX As CL_CUS_BASE
 				ENDTEXT
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -27583,7 +27606,7 @@ Define Class CL_DBF_RECORDS As CL_COL_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine)
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -27693,7 +27716,7 @@ Define Class CL_DBF_RECORDS As CL_COL_BASE
 
 			Catch To loEx
 				loEx.UserValue = loEx.UserValue + 'tc_DBF_Conversion_Condition = [' + Transform(tc_DBF_Conversion_Condition) + ']' + CR_LF
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -27918,7 +27941,7 @@ Define Class CL_DBF_RECORD As CL_CUS_BASE
 					loEx.UserValue	= 'I=' + Transform(m.I) + ', tcLine=' + Transform(tcLine) + ', lcFieldName=[' + Transform(lcFieldName) + '], Value=[' + Transform(lcValue) + ']'
 				Endif
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -28053,7 +28076,7 @@ Define Class CL_DBF_RECORD As CL_CUS_BASE
 				Endwith
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -28298,7 +28321,7 @@ Define Class CL_PROJ_SRV_HEAD As CL_CUS_BASE
 					Endwith && THIS
 
 				Catch To loEx
-					If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+					If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 						Set Step On
 					Endif
 
@@ -28346,7 +28369,7 @@ Define Class CL_PROJ_SRV_HEAD As CL_CUS_BASE
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -28391,7 +28414,7 @@ Define Class CL_PROJ_SRV_HEAD As CL_CUS_BASE
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -28465,7 +28488,7 @@ Define Class CL_PROJ_SRV_DATA As CL_CUS_BASE
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -28500,7 +28523,7 @@ Define Class CL_PROJ_SRV_DATA As CL_CUS_BASE
 				Endwith
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -28653,7 +28676,7 @@ Define Class CL_MENU_COL_BASE As CL_COL_BASE
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -28887,7 +28910,7 @@ Define Class CL_MENU As CL_MENU_COL_BASE
 
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -28948,7 +28971,7 @@ Define Class CL_MENU As CL_MENU_COL_BASE
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -29002,7 +29025,7 @@ Define Class CL_MENU As CL_MENU_COL_BASE
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -29161,7 +29184,7 @@ Define Class CL_MENU As CL_MENU_COL_BASE
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -29219,7 +29242,7 @@ Define Class CL_MENU As CL_MENU_COL_BASE
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -29366,7 +29389,7 @@ Define Class CL_MENU As CL_MENU_COL_BASE
 
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -29497,7 +29520,7 @@ Define Class CL_MENU As CL_MENU_COL_BASE
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -29649,7 +29672,7 @@ Define Class CL_MENU_BARPOP As CL_MENU_COL_BASE
 				Endwith && THIS
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -29735,7 +29758,7 @@ Define Class CL_MENU_BARPOP As CL_MENU_COL_BASE
 
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -29872,7 +29895,7 @@ Define Class CL_MENU_OPTION As CL_MENU_COL_BASE
 				llBloqueEncontrado	= .F.
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -30248,7 +30271,7 @@ Define Class CL_MENU_OPTION As CL_MENU_COL_BASE
 				Endif
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -30455,7 +30478,7 @@ Define Class CL_MENU_OPTION As CL_MENU_COL_BASE
 
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -30555,7 +30578,7 @@ Define Class CL_MENU_OPTION As CL_MENU_COL_BASE
 
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -30664,7 +30687,7 @@ Define Class CL_MENU_OPTION As CL_MENU_COL_BASE
 				lcText	= lcText + CR_LF
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -30782,7 +30805,7 @@ Define Class CL_MENU_OPTION As CL_MENU_COL_BASE
 				lcText	= lcText + CR_LF
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -30977,7 +31000,7 @@ Define Class CL_DBF_UTILS As Session
 				If loEx.ErrorNo = 11 Then	&& Function argument value, type, or count is invalid
 					loEx.UserValue = loEx.UserValue + '> POSSIBLE CORRUPTED TABLE' + CR_LF
 				Endif
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -31296,7 +31319,7 @@ Define Class CL_DBF_UTILS As Session
 
 
 			Catch To loEx
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -31862,7 +31885,7 @@ Define Class CL_LANG As Custom
 						<<>>cTextName          = Text filename. Only for SCCAPI (VSS) compatibility mode.
 						<<>>lGenText:          .T.=Generates Text, .F.=Regenerates Binary. Only for SCCAPI (VSS) compatibility mode.
 						<<>>cDontShowErrors:   '1' for NOT showing errors
-						<<>>cDebug:            '1' for generating process LOGs, stop on errors
+						<<>>cDebug:            '1' for generating process LOGs, '4' stop on errors, might be added
 						<<>>cDontShowProgress: '1' for NOT showing the process window
 						<<>>cOriginalFileName: used in those cases in which inputFile is a temporary filename and you want to generate the correct filename on the header of the text version
 						<<>>cRecompile:        Indicates recompile ('1') the binary once regenerated. You can specify a Path too (ie, the project one)
@@ -31882,7 +31905,7 @@ Define Class CL_LANG As Custom
 						<<>>-t (t)        Creates a template table-config-file <OutFileName> (like <Tablename>.dbf.cfg)
 						<<>>              If OutFileName is not given, and a table is open a <Tablename>.dbf._cfg config file will be created at table folder.
 						<<>>cCFG_File:    Indicates a CFG filename for using special default instead of the config file in foxbin2prg directory.
-						<<>>cDebug:       '1' for generating process LOGs, stop on errors
+						<<>>cDebug:       '1' for generating process LOGs, '4' stop on errors, might be added
 						<<>>- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 						<<>>
 						<<>>FOXBIN2PRG.EXE VERNO
@@ -31924,10 +31947,11 @@ Define Class CL_LANG As Custom
 						<<>>                               && Note: There is no inheritance for this setting. First occurance wins. 
 						<<>>ExtraBackupLevels: 1           && By default 1 BAK is created. With this you can make more .N.BAK, or none
 						<<>>                               && Note: There is no inheritance for this setting. First occurance wins. 
-						<<>>Debug: 0                       && 0=Don't Activate individual <file>.Log by default
-						<<>>                               && 1=Activate individual <file>.Log by default
-						<<>>                               && 2=???
-						<<>>                               && Only valid if not controlled by parameter cDebug
+						<<>>Debug: 0                       && Debug configuration. This is a bitwise options, the bits might be combined.
+						<<>>                               && Bit 0=Activate individual log <file>.Log
+						<<>>                               && Bit 1=Activate individual err <file>.err
+						<<>>                               && Bit 2=If run from IDE, stop on error, even on intended ones (e.g file not procesed by config)
+						<<>>                               && Value 0 turns all off
 						<<>>                               && Note: This setting will be ignored, if cDebug parameter is set. 
 						<<>>BackgroundImage: <cFile>       && Backgroundimage for process form. Empty for empty Background. File not found uses default.
 						<<>>HomeDir: 1                     && Home directory in PJX
@@ -32224,7 +32248,7 @@ Define Class CL_LANG As Custom
 						<<>>cTextName          = Nombre del archivo texto. (Solo para compatibilidad con Visual SourceSafe)
 						<<>>lGenText:          .T.=Genera Texto, .F.=Genera Binario. Solo para compatibilidad con SCCAPI (VSS)
 						<<>>cDontShowErrors:   '1' para NO mostrar errores
-						<<>>cDebug:            '1' para generar LOGs del proceso, stop on errors
+						<<>>cDebug:            '1' for generating process LOGs, '4' stop on errors, might be added
 						<<>>cDontShowProgress: '1' para NO mostrar la ventana de progreso
 						<<>>cOriginalFileName: Sirve para los casos en los que inputFile es un nombre temporal y se quiere generar el nombre correcto en la cabecera de la versión texto
 						<<>>cRecompile:        Indica recompilar ('1') el binario una vez regenerado. También se puede indicar un Path (p.ej, el del proyecto)
@@ -32244,7 +32268,7 @@ Define Class CL_LANG As Custom
 						<<>>-t (t)        Creates a template table-config-file <OutFileName> (like <Tablename>.dbf.cfg)
 						<<>>              If OutFileName is not given, and a table is open a <Tablename>.dbf._cfg config file will be created at table folder.
 						<<>>cCFG_File:    Indicates a CFG filename for using special default instead of the config file in foxbin2prg directory.
-						<<>>cDebug:       '1' for generating process LOGs, stop on errors ()
+						<<>>cDebug:       '1' for generating process LOGs, '4' stop on errors, might be added
 						<<>>- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 						<<>>
 						<<>>FOXBIN2PRG.EXE VERNO
@@ -32286,10 +32310,11 @@ Define Class CL_LANG As Custom
 						<<>>                               && Note: There is no inheritance for this setting. First occurance wins. 
 						<<>>ExtraBackupLevels: 1           && By default 1 BAK is created. With this you can make more .N.BAK, or none
 						<<>>                               && Note: There is no inheritance for this setting. First occurance wins. 
-						<<>>Debug: 0                       && 0=Don't Activate individual <file>.Log by default
-						<<>>                               && 1=Activate individual <file>.Log by default
-						<<>>                               && 2=???
-						<<>>                               && Only valid if not controlled by parameter cDebug
+						<<>>Debug: 0                       && Debug configuration. This is a bitwise options, the bits might be combined.
+						<<>>                               && Bit 0=Activate individual log <file>.Log
+						<<>>                               && Bit 1=Activate individual err <file>.err
+						<<>>                               && Bit 2=If run from IDE, stop on error, even on intended ones (e.g file not procesed by config)
+						<<>>                               && Value 0 turns all off
 						<<>>                               && Note: This setting will be ignored, if cDebug parameter is set. 
 						<<>>BackgroundImage: <cFile>       && Backgroundimage for process form. Empty for empty Background. File not found uses default.
 						<<>>HomeDir: 1                     && Home directory in PJX
@@ -32586,7 +32611,7 @@ Define Class CL_LANG As Custom
 						<<>>cTextName:         Text Dateiname. Nur im SCCAPI (VSS) Kompatibilitätsmodus.
 						<<>>lGenText:          .T.=Erzeuge Text, .F.=Erzeuge Binary. Nur im SCCAPI (VSS) Kompatibilitätsmodus.
 						<<>>cDontShowErrors:   '1' Unterdrückt die Anzeige von Fehlern
-						<<>>cDebug:            '1' Erzeugt LOG Dateien, hält bei Fehlern an
+						<<>>cDebug:            '1' Erzeugt LOG Dateien, '4'4 hält bei Fehlern an, kann addiert werden
 						<<>>cDontShowProgress: '1' Zeige kein Fortschrittsfenster
 						<<>>cOriginalFileName: Falls als Inputdatei eine temporäre Datei genutzt wird, kann hier für den Kopf der Textdatei der richtige Name angegeben werden.
 						<<>>cRecompile:        '1' Die erzeugten Binädateien werden nach dem Erzeugen kompiliert. Eine Pfadangabe (d.h., die des Projektes) ist möglich.
@@ -32607,7 +32632,7 @@ Define Class CL_LANG As Custom
 						<<>>                   Wird OutFileName nicht angegeben und ist eine Tabelle offen,
 						<<>>                   so wird eine Konfigurationsdatei <Tabellenname>.dbf._cfg im Verzeichnis der Tabelle angelegt.
 						<<>>cCFG_File:         Legt eine alternative Konfigurationsdatei (CFG) fest, die als Standard statt der im foxbin2prg Verzeichnis genutzt werden soll.
-						<<>>cDebug:            '1' Erzeugt LOG Dateien, hält bei Fehlern an
+						<<>>cDebug:            '1' Erzeugt LOG Dateien, '4'4 hält bei Fehlern an, kann addiert werden
 						<<>>- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 						<<>>
 						<<>>FOXBIN2PRG.EXE VERNO
@@ -32648,10 +32673,12 @@ Define Class CL_LANG As Custom
 						<<>>                               && Achtung: Diese Einstellung folgt nicht der Vererbung. Der erste Eintrag wird genutzt. 
 						<<>>ExtraBackupLevels: 1           && Anzahl der Backup-Ebenen der Binärdateien 0=kein Backup, 1=<Datei>.BAK, n>1= n-Backup-Ebenen, <Datei>.n.BAK
 						<<>>                               && Achtung: Diese Einstellung folgt nicht der Vererbung. Der erste Eintrag wird genutzt. 
-						<<>>Debug: 0                       && 0=Individuelles Logging ist aus 
-						<<>>                               && 1=Individuelles Log per Datei <Datei>.Log
-						<<>>                               && 2=???
-						<<>>                               && Nur gültig, wenn nicht durch einen Parameter cDebug übersteuert
+						<<>>Debug: 0                       && Debug Konfiguration. Die werte sind bitweise und können kombiniert werden.
+						<<>>                               && Bit 0=Aktiviere individuelles log per Datei <file>.Log
+						<<>>                               && Bit 1=Aktiviere individuelle Fehlerdatei <file>.err
+						<<>>                               && Bit 2=Wird das Prograsmm von der IDE ausgeführt, stoppe bei Fehlern, auch bei beabsichtigten (Z.B Datei nicht konvertiert durch config)
+						<<>>                               && Wert 0 schaltet alles ab
+						<<>>                               && Achtung: Nur gültig, wenn nicht durch einen Parameter cDebug übersteuert
 						<<>>BackgroundImage: <cFile>       && Hintergrundbild für das Formular zur Fortschrittsanzeige.
 						<<>>                               && Leer erzeugt kein Hintergrundbild. Wird die Datei nicht gefunden, wird der Standardhintergrund verwendet.
 						<<>>HomeDir: 1                     && Speichern der HomeDir Eigenschaft in die PJX
@@ -32973,7 +33000,7 @@ Define Class CL_LANG As Custom
 						<<>>cTextName          = Text filename. Only for SCCAPI (VSS) compatibility mode.
 						<<>>lGenText:          .T.=Generates Text, .F.=Regenerates Binary. Only for SCCAPI (VSS) compatibility mode.
 						<<>>cDontShowErrors:   '1' for NOT showing errors
-						<<>>cDebug:            '1' for generating process LOGs, stop on errors
+						<<>>cDebug:            '1' for generating process LOGs, '4' stop on errors, might be added
 						<<>>cDontShowProgress: '1' for NOT showing the process window
 						<<>>cOriginalFileName: used in those cases in which inputFile is a temporary filename and you want to generate the correct filename on the header of the text version
 						<<>>cRecompile:        Indicates recompile ('1') the binary once regenerated. You can specify a Path too (ie, the project one)
@@ -32993,7 +33020,7 @@ Define Class CL_LANG As Custom
 						<<>>-t (t)        Creates a template table-config-file <OutFileName> (like <Tablename>.dbf.cfg)
 						<<>>              If OutFileName is not given, and a table is open a <Tablename>.dbf._cfg config file will be created at table folder.
 						<<>>cCFG_File:    Indicates a CFG filename for using special default instead of the config file in foxbin2prg directory.
-						<<>>cDebug:       '1' for generating process LOGs, stop on errors
+						<<>>cDebug:       '1' for generating process LOGs, '4' stop on errors, might be added
 						<<>>- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 						<<>>
 						<<>>FOXBIN2PRG.EXE VERNO
@@ -33035,10 +33062,12 @@ Define Class CL_LANG As Custom
 						<<>>                               && Note: There is no inheritance for this setting. First occurance wins. 
 						<<>>ExtraBackupLevels: 1           && By default 1 BAK is created. With this you can make more .N.BAK, or none
 						<<>>                               && Note: There is no inheritance for this setting. First occurance wins. 
-						<<>>Debug: 0                       && 0=Don't Activate individual <file>.Log by default
-						<<>>                               && 1=Activate individual <file>.Log by default
-						<<>>                               && 2=???
-						<<>>                               && Only valid if not controlled by parameter cDebug
+						<<>>Debug: 0                       && Debug configuration. This is a bitwise options, the bits might be combined.
+						<<>>                               && Bit 0=Activate individual log <file>.Log
+						<<>>                               && Bit 1=Activate individual err <file>.err
+						<<>>                               && Bit 2=If run from IDE, stop on error, even on intended ones (e.g file not procesed by config)
+						<<>>                               && Value 0 turns all off
+						<<>>                               && Note: This setting will be ignored, if cDebug parameter is set. 
 						<<>>BackgroundImage: <cFile>       && Backgroundimage for process form. Empty for empty Background. File not found uses default.
 						<<>>HomeDir: 1                     && Home directory in PJX
 						<<>>                               && 0 don't save HomeDir in PJ2
@@ -33408,7 +33437,7 @@ Define Class CL_MACRO As CL_COL_BASE
 			Catch To loEx
 *loEx.UserValue = loEx.UserValue + 'lcAsignacion = [' + TRANSFORM(lcAsignacion) + ']' + CR_LF
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
@@ -34313,7 +34342,7 @@ Define Class CL_MEMVAR As CL_COL_BASE
 			Catch To loEx
 *loEx.UserValue = loEx.UserValue + 'lcAsignacion = [' + TRANSFORM(lcAsignacion) + ']' + CR_LF
 
-				If Bittest( This.nx_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
+				If Bittest( This.n_Debug, N_DEBUGBIT_STOP ) And _vfp.StartMode = 0
 					Set Step On
 				Endif
 
