@@ -94,7 +94,7 @@ just select and process each one independently, in parallel if you like, but in 
 | cTextName | Text filename. | Only for SCCAPI (SCCTEXT.PRG) compatibility mode. File to use. |
 | lGenText | .T., .F. | Only for SCCAPI (SCCTEXT.PRG) compatibility mode.<br/>.T.=Generates _Text_, .F.=Generates _Binary_.<br/>**Note:** _cType_ have predominance over _lGenText_ |
 | cDontShowErrors | _0_, 1 | '1' for NOT showing errors in MESSAGEBOX.<br/>This has Precedence Over The _Dontshowerrors_ setting.  |
-| cDebug | _0_, 1, 2 | '0 'no debug, '1' for generating process LOGs, stop on errors, '2' like '1' and special log.<br/>This has precedence over any value in the config files.<br/>This has Precedence Over The _Debug_ setting. |
+| c_Debug | _0_, 1, 2, 3, 4, 5, 6, 7 | This setting is bitwise, the values are added bits.<br/>Value 0=Off (Default)<br/>Bit 0=Activate individual log \<file\>.Log. If not set, old files will be kept.<br/>Bit 1=Activate individual err file \<file\>.err. If not set, old files will be kept.<br/>Bit 2=If run from IDE, stop on error. This will stop on intended errors, for example on a file not processed due to a config setting.<br/>**This has precedence over any Debug setting in the config files.**<br/>See [Debug](FoxBin2Prg_Internals.md#debug) for additional information. |
 | cDontShowProgress | 0, _1_, 2 | '0' show progress, '1' for **not** showing the process window, '2' Show only for multi-file processing<br/>This has Precedence Over The _ShowProgressbar_ setting. Value "0","1" is inverted to the setting. |
 | cOriginalFileName | text | used in those cases in which inputFile is a temporary filename and you want to generate the correct filename on the header of the _Text_ version |
 | cRecompile | 0, _1_ | Indicates recompile ('1') the _Binary_ once generated. <br/> True if called from SCCAPI (SCCTEXT.PRG) compatibility mode. |
@@ -127,7 +127,8 @@ The filename is an external variable parameter received when SendingTo FoxBin2Pr
 | -t (t) | creates a template table-config-file _cOutputFile_ ( like \_TableName\_.dbf.cfg ) |
 | cOutputFile | config file to create.<br/>If omited, for the -cC option 'FoxBin2PRG._cfg', for the -t option Dbf() + '._cfg' |
 | cCFG_File | Indicates a special *input* CFG filename for default values<br/> **Note, if the "regular" config files are used or not, is controlled by the setting *AllowInheritance* in *this* file.**<br/>See [Configuration](./FoxBin2Prg_Settings.md) | 
-| cDebug | '1' for generating process LOGs, stop on errors<br/>This has precedence over any value in the config files. | 
+| c_Debug | This setting is bitwise, the values are added bits.<br/>Value 0=Off (Default)<br/>Bit 0=Activate individual log \<file\>.Log. If not set, old files will be kept.<br/>Bit 1=Activate individual err file \<file\>.err. If not set, old files will be kept.<br/>Bit 2=If run from IDE, stop on error. This will stop on intended errors, for example on a file not processed due to a config setting.<br/>**This has precedence over any Debug setting in the config files.**<br/>See [Debug](FoxBin2Prg_Internals.md#debug) for additional information. |
+ 
 
 ### Usage 3
 `FOXBIN2PRG.EXE VERNO`   
@@ -194,4 +195,4 @@ FoxBin2Prg.lnk                <path>\foxbin2prg.exe "INTERACTIVE-SHOWMSG"
 This project is part of [VFPX](https://vfpx.github.io/).   
 
 ----
-Last changed: _2026/06/22_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
+Last changed: _2026/12/12_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)

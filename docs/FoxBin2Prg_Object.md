@@ -65,7 +65,7 @@ Using an object as oCFG (instead of cCFG_File) will overwrite all configuration 
 | cTextName | Text filename. | Only for SCCAPI (SCCTEXT.PRG) compatibility mode. File to use. |
 | lGenText | .T., .F. | Only for SCCAPI (SCCTEXT.PRG) compatibility mode. .T.=Generates Text, .F.=Generates Binary. <br/> **Note:** _cType_ have predominance over _lGenText_ |
 | cDontShowErrors | _0_, 1 | '1' for NOT showing errors in MESSAGEBOX.<br/>This has precedence over the _DontShowErrors_ setting. |
-| cDebug | _0_, 1, 2 | '0 'no debug, '1' for generating process LOGs, stop on errors, '2' like '1' and special log.<br/>This has precedence over the _Debug_ value in the config files. |
+| c_Debug | _0_, 1, 2, 3, 4, 5, 6, 7 | This setting is bitwise, the values are added bits.<br/>Value 0=Off (Default)<br/>Bit 0=Activate individual log \<file\>.Log. If not set, old files will be kept.<br/>Bit 1=Activate individual err file \<file\>.err. If not set, old files will be kept.<br/>Bit 2=If run from IDE, stop on error. This will stop on intended errors, for example on a file not processed due to a config setting.<br/>**This has precedence over any Debug setting in the config files.**<br/>See [Debug](FoxBin2Prg_Internals.md#debug) for additional information. |
 | cDontShowProgress | 0, _1_, 2 | '0' show progress, '1' for **not** showing the process window, '2' Show only for multi-file processing.<br/>This has precedence over the _ShowProgressbar_ setting. Value "0","1" is inverted to the setting. |
 | oModule | | Internal use for Unit Testing |
 | oEx | | Exception object, return for errorhandling |
@@ -108,4 +108,4 @@ Return value is 0=OK, 1=Error.
 This project is part of [VFPX](https://vfpx.github.io/).   
 
 ----
-Last changed: _2026/06/21_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
+Last changed: _2026/12/12_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)

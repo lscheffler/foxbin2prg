@@ -10,7 +10,7 @@ This document shows the use of configuration files and the varius settings on Fo
   - [Multi config](#multi-configuration)
   - [Example](#example)
 - [Configuration file per table](#configuration-file-per-table)
-- [Syntax and errors](syntax-and-errors)
+- [Syntax and errors](#syntax-and-errors)
 - [Excluding directories](#excluding-directories)
 
 ## Configuration file
@@ -43,7 +43,7 @@ in the settings object returned by get_DirSettings method of the API object. See
 | ShowProgressbar<br/>n_ShowProgressbar | 0, _1_, 2 | 0=Don't show progressbar,<br/>1=Always show a progress bar,<br/>2=Only show it when processing multiple-files.<br/>**If set via parameter _cDontShowProgress_, this is ignored.<br/>_cDontShowProgress_ has value "0","1" inverted to the property.** |
 | DontShowErrors<br/>n/a | _0_, 1 | 0=show message errors in a modal messagebox. (default)<br/>1=don't show errors<br/>**If set via parameter _cDontShowErrors_, this is ignored.**<br/>**There is no inheritance for this setting. First occurance wins.** |
 | ExtraBackupLevels<br/>n/a | 0, _1_, n | <br/>0=No backup<br/>1=One backupfile _\_filename\_.BAK_ (default)<br/>n=n levels of backup in style _\_filename\_.n.BAK_<br/>**There is no inheritance for this setting. First occurance wins.** |
-| Debug<br/>n_Debug | _0_, 1, 2, 3, 4, 5, 6, 7 | This setting is bitwise, the values are aded bits.<br/>Value 0=Off<br/>Bit 0=Activate individual log \<file\>.Log. If not set, old files will be kept.<br/>Bit 1=Activate individual err file \<file\>.err. If not set, old files will be kept.<br/>Bit 2=If run from IDE, stop on error. This will stop on intended errors, for example on a file not processed due to a config setting.<br/>**If set via parameter _cDebug_, this is ignored.** |
+| <a id="debug" >Debug</a><br/>n_Debug | _0_, 1, 2, 3, 4, 5, 6, 7 | This setting is bitwise, the values are added bits.<br/>Value 0=Off (Default)<br/>Bit 0=Activate individual log \<file\>.Log. If not set, old files will be kept.<br/>Bit 1=Activate individual err file \<file\>.err. If not set, old files will be kept.<br/>Bit 2=If run from IDE, stop on error. This will stop on intended errors, for example on a file not processed due to a config setting.<br/>**If set via parameter _cDebug_, this is ignored.**<br/>See [Debug](FoxBin2Prg_Internals.md#debug) for additional information. |
 | BackgroundImage<br/>c_BackgroundImage | \<cFile\> | Backgroundimage for process form |
 | HomeDir<br/>n_HomeDir | 0, _1_ | 0=don't save HomeDir in PJ2,<br/>1=save HomeDir in PJ2.<br/>Setting this to 0 prevents the PJ2 file from changing just because two developers have the project in different folders |
 | BodyDevInfo<br/>n_BodyDevInfo | _0_, 1, 2 | 0=Don't keep DevInfo for body pjx records, 1=Keep DevInfo, 2 = Don't keep DevInfo or ObjRev.<br/>Setting this to 2 prevents the PJ2 file from changing just because two developers built the project on their machines |
@@ -394,7 +394,7 @@ Keyword: value &&comment
 - A keyword is only valid in the form `keyword:`
 - There are no capitalisation rules for a keyword
 - A keyword does not have to start at the beginning of a line, spaces and tabs are allowed
-- The value might follow the colon are might use any number of space.
+- The value might follow the colon or might use any number of space.
 - The value might be followed by spaces or tabs
 - An inline-comment starting with && will be ignored
 - Only values as listed above are valid
@@ -406,7 +406,7 @@ Ignores:
 
 Errors:
 - Any error in mispelled keyword or invalid value will silently fail.
-- Check debug options. Set Debug to 1 to create a log file. This will list all values read with the full chain of inheritance, see [Multi config](#multi-configuration), and the settings finaly used.
+- Check [debug options](#debug). Set Debug to 1 to create a log file. This will list all values read with the full chain of inheritance, see [Multi config](#multi-configuration), and the settings finaly used. See See [Debug](FoxBin2Prg_Internals.md#debug) for additional information.
 
 
 ## Excluding directories

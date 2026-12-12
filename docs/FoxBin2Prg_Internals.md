@@ -42,6 +42,7 @@ As far as possible these are the original documents. Changes are added where fun
    - [FoxBin2Prg API](#foxbin2prg-api)
       - [PEM](#pem)
       - [Renamed](#renamed)
+   - [Debug](#debug)
    - [Log to StdOut](#log-to-stdout)
 - [How to use with a SCM tool](#how-to-use-with-a-scm-tool)
 
@@ -559,6 +560,22 @@ This is the translation table of old method names up to v1.19.41 and the new nam
 #### Note
 Any method or property not documented in this help, could be renamed, changed or deleted, so please, do not use it_
 
+### Debug
+To debug FoxBin2Prg offers a variaty of options. This might be helpfull for development as well to understand the configuration.   
+Debuging could be turned on via the configuration files using the [Debug](FoxBin2Prg_Settings.md#debug) option.   
+A different option is to use the _cDebug_ parameter when calling [Exe, Prg](FoxBin2Prg_Run.md) or [object](FoxBin2Prg_Object.md), see there. This will override any configuration.
+
+The Debug is operated by a bitwise value, allowing to finer control. Value of 0 turns all off.
+| Bit | usage |
+| ----- | ----- |
+| 0 | Activate individual log \<file\>.Log. If not set, old files will be kept. |
+| 1 | Activate individual err file \<file\>.err. If not set, old files will be kept. |
+| 2 | If run from IDE, stop on error. This will stop on intended errors, for example on a file not processed due to a config setting. |
+
+Bit 1 is in special usefull if you think FoxBin2Prg works not as expected by your [Settings](FoxBin2Prg_Settings.md). The log will hold all settings read through the chain of [multi config](FoxBin2Prg_Settings.md#multi-configuration), the parameters and a summation of the settings used for an operation. 
+
+
+
 ### Log to StdOut
 When running from a DOS window, you can get the output to console (same order as array obtained with get_Processed method,
 except that element 1 \[filename\] is shown last):
@@ -630,4 +647,4 @@ See [FoxBin2Prg and use with git](./FoxBin2Prg_git.md)
 This project is part of [VFPX](https://vfpx.github.io/).    
 
 ----
-Last changed: _2026/06/22_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
+Last changed: _2026/12/12_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
