@@ -393,7 +393,7 @@ Keyword: value &&comment
 ```
 - A keyword is only valid in the form `keyword:`
 - There are no capitalisation rules for a keyword
-- A keyword must not be the first char on the line, space and tab is allowed
+- A keyword does not have to start at the beginning of a line, spaces and tabs are allowed
 - The value might follow the colon are might use any number of space.
 - The value might be followed by spaces or tabs
 - An inline-comment starting with && will be ignored
@@ -422,4 +422,4 @@ This was set up to ignore the local GoFish_ settings and history folder, the fil
 This project is part of [VFPX](https://vfpx.github.io/).    
 
 ----
-Last changed: _2026/12/11_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
+Last changed: _2026/12/12_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
