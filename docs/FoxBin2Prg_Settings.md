@@ -41,7 +41,7 @@ in the settings object returned by get_DirSettings method of the API object. See
 | Language | _(auto)_,<br/>EN, FR, ES, DE | Language of templates, shown messages and LOGs. EN=English, FR=French, ES=Español, DE=German, Not defined = AUTOMATIC (using VERSION(3)) ||
 | DontShowProgress<br/>n_ShowProgressbar | 0 | **Deprecated**. Replaced by ShowProgressbar option from v1.19.40, see below.<br/>The values of 0 and 1 are inverted to ShowProgressbar. |
 | ShowProgressbar<br/>n_ShowProgressbar | 0, _1_, 2 | 0=Don't show progressbar,<br/>1=Always show a progress bar,<br/>2=Only show it when processing multiple-files.<br/>**If set via parameter _cDontShowProgress_, this is ignored.<br/>_cDontShowProgress_ has value "0","1" inverted to the property.** |
-| DontShowErrors<br/>n/a | _0_, 1 | 0=show message errors in a modal messagebox. (default)<br/>1=don't show errors<br/>**If set via parameter _cDontShowErrors_, this is ignored.**<br/>**There is no inheritance for this setting. First occurance wins.** |
+| <a id="dontshowerrors">DontShowErrors</a><br/>n/a | _0_, 1 | 0=show message errors in a modal messagebox. (default)<br/>1=don't show errors<br/>**If set via parameter [cDontShowErrors](FoxBin2Prg_Run.md#dontshowerrors), this is ignored.**<br/>**There is no inheritance for this setting. First occurance wins.** |
 | ExtraBackupLevels<br/>n/a | 0, _1_, n | <br/>0=No backup<br/>1=One backupfile _\_filename\_.BAK_ (default)<br/>n=n levels of backup in style _\_filename\_.n.BAK_<br/>**There is no inheritance for this setting. First occurance wins.** |
 | <a id="debug" >Debug</a><br/>n_Debug | _0_, 1, 2, 3, 4, 5, 6, 7 | This setting is bitwise, the values are added bits.<br/>Value 0=Off (Default)<br/>Bit 0=Activate individual log \<file\>.Log. If not set, old files will be kept.<br/>Bit 1=Activate individual err file \<file\>.err. If not set, old files will be kept.<br/>Bit 2=If run from IDE, stop on error. This will stop on intended errors, for example on a file not processed due to a config setting.<br/>**If set via parameter _cDebug_, this is ignored.**<br/>See [Debug](FoxBin2Prg_Internals.md#debug) for additional information. |
 | BackgroundImage<br/>c_BackgroundImage | \<cFile\> | Backgroundimage for process form |
@@ -138,16 +138,20 @@ de CFG in "c:\devs" will be inherited on subdirs, and settings can be overriden 
 This inheritance saves a lot of time and minimizes the CFGs needed \:\)
 
 The order is:
-1. An optional configuration file given by the parameters [program / executable](./FoxBin2Prg_Run.md#usage-1) or [API, Execute method](./FoxBin2Prg_Object.md#execute)
-2. An optional default configuration file next to the prg/exe
-3. Any configuration file drive root up to current folder
-3. Folder and subfolder of current folder. *This is, if called for a pjx, not only the pjx folder, any subfolder could have configuration file, valid for the files of this subfolder and it's subfolders.*
+1. Default value
+2. An optional configuration file given by the parameter _tcCFG_File_ of [program / executable](./FoxBin2Prg_Run.md#usage-1) or [API, Execute method](./FoxBin2Prg_Object.md#execute)
+3. **or** An optional default configuration file next to the prg/exe. Parameter has precedence.
+4. Any other parameter changing configuration.
+5. Any configuration file drive root up to current folder
+6. Folder and subfolder of current folder. *This is, if called for a pjx, not only the pjx folder, any subfolder could have configuration file, valid for the files of this subfolder and it's subfolders.*
 
 If the _optional configuration file given by the parameter_ sets `InhibitInheritance` on a different value then 0, the chain of inheritance will be different, see [above](#inhibitinheritance).
 
+If FoxBin2Prg silently fails, and no error or log file is created, check all the foxbin2prg.cfg files in the order above. A hidden config file might confuse the file creation.
+
 ##### <a id="multinote">Note</a>
 Options will be read outside in, top to down.   
-If an option is defined multiple times, even in the same file, last occurance wins. There are some exceptions, see below.   
+If an option is defined multiple times, even in the same file, last occurance wins. There are some exceptions, see below and in [Configuration file](#configuration-file).   
 
 A different exception are the group controlling the new style to split DBC files and the one for forms.   
 The options _UseFilesPerDBC_, _RedirectFilePerDBCToMain_ and _ItemPerDBCCheck_ will be ignored for DBC,
@@ -407,6 +411,8 @@ Ignores:
 Errors:
 - Any error in mispelled keyword or invalid value will silently fail.
 - Check [debug options](#debug). Set Debug to 1 to create a log file. This will list all values read with the full chain of inheritance, see [Multi config](#multi-configuration), and the settings finaly used. See See [Debug](FoxBin2Prg_Internals.md#debug) for additional information.
+
+If FoxBin2Prg silently fails, and no error or log file is created, check all the foxbin2prg.cfg files in the order given in [Multi config](#multi-configuration). A hidden config file might confuse the file creation. If no error message box is shown, check [DontShowErrors](#dontshowerrors) setting or the respective parameter [cDontShowErrors](FoxBin2Prg_Run.md#dontshowerrors).
 
 
 ## Excluding directories

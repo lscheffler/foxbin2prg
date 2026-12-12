@@ -80,7 +80,7 @@ just select and process each one independently, in parallel if you like, but in 
 
 | Parameter | Value (_Default_) | Description |
 | ----- | ----- | ----- |
-| cInputFile | ? / interactive | Call interactive list of parameters |
+| <a id="cinputfile">cInputFile</a> | ? / interactive | Call interactive list of parameters |
 | | fullpath | Full name of the file to convert or directory name to process <br/>without any other parameter given, the extension (and the config) defines the operation |
 | | _FileName::ClassName_ | If option UseClassPerFile is 1 or 2, a class-file will be extracted from the lib |
 | cType | _empty_ | Fileextension of _cInputFile_ defines operation |
@@ -93,7 +93,7 @@ just select and process each one independently, in parallel if you like, but in 
 | | d, D, K, B, M, R, V | SCCAPI (SCCTEXT.PRG) compatibility mode, query the conversion support for the file type specified <br /> Types: d=DBC, D=DBF, K=Form, B=Label, M=Menu, R=Report, V=Class |
 | cTextName | Text filename. | Only for SCCAPI (SCCTEXT.PRG) compatibility mode. File to use. |
 | lGenText | .T., .F. | Only for SCCAPI (SCCTEXT.PRG) compatibility mode.<br/>.T.=Generates _Text_, .F.=Generates _Binary_.<br/>**Note:** _cType_ have predominance over _lGenText_ |
-| cDontShowErrors | _0_, 1 | '1' for NOT showing errors in MESSAGEBOX.<br/>This has Precedence Over The _Dontshowerrors_ setting.  |
+| <a id="dontshowerrors">cDontShowErrors</a> | _0_, 1 | '1' for NOT showing errors in MESSAGEBOX.<br/>This has precedence over the [DontShowErrors](FoxBin2Prg_Settings.md#dontshowerrors) setting.  |
 | c_Debug | _0_, 1, 2, 3, 4, 5, 6, 7 | This setting is bitwise, the values are added bits.<br/>Value 0=Off (Default)<br/>Bit 0=Activate individual log \<file\>.Log. If not set, old files will be kept.<br/>Bit 1=Activate individual err file \<file\>.err. If not set, old files will be kept.<br/>Bit 2=If run from IDE, stop on error. This will stop on intended errors, for example on a file not processed due to a config setting.<br/>**This has precedence over any Debug setting in the config files.**<br/>See [Debug](FoxBin2Prg_Internals.md#debug) for additional information. |
 | cDontShowProgress | 0, _1_, 2 | '0' show progress, '1' for **not** showing the process window, '2' Show only for multi-file processing<br/>This has Precedence Over The _ShowProgressbar_ setting. Value "0","1" is inverted to the setting. |
 | cOriginalFileName | text | used in those cases in which inputFile is a temporary filename and you want to generate the correct filename on the header of the _Text_ version |

@@ -574,7 +574,31 @@ The Debug is operated by a bitwise value, allowing to finer control. Value of 0 
 
 Bit 1 is in special usefull if you think FoxBin2Prg works not as expected by your [Settings](FoxBin2Prg_Settings.md). The log will hold all settings read through the chain of [multi config](FoxBin2Prg_Settings.md#multi-configuration), the parameters and a summation of the settings used for an operation. 
 
+The following section is about exected errors. For unexpected errors, search the paths for similar _log_ and _err_ files.   
+The log file name and location depends on the input file name and the problem. The file name and location depends on the problem, the location of the problem and the input file.
+- There is an error in the parameters:
+  - Error and log files will be stored to `Getenv("TEMP")` _FoxBin2Prg_Debug.LOG_ and _FoxBin2Prg_Error.LOG_.
+  - The same files will be stored to the current directory of VFP. This might be confusing, but remeber, the parameters are not read yet.
+- Parameters are processed:
+  - Error files will be stored into the folder (and subfolders) given by the parameter as \<filename\>.err for any file with an error. 
+  - The parameter [cInputFile](FoxBin2Prg_Run.md#cinputfile) (note that the parameters _cInputFile_ and _cType_ might be swaped) is a directory:
+    - Log file will be stored into the folder given by the parameter as \<cType\>.log where cType is the type FoxBin2Prg is called with. 
+  - The parameter _cInputFile_ is a file:
+    - Log file will be stored into the folder given by the parameter as \<filename\>.log. 
+	  - In log file, any wildcard "*" will be replaced with "_All"
+  
+The logfile holds the settings in the order read:
+1. An optional configuration file given by the parameter _tcCFG_File_ of [program / executable](./FoxBin2Prg_Run.md#usage-1) or [API, Execute method](./FoxBin2Prg_Object.md#execute)
+2. **or** An optional default configuration file next to the prg/exe. Parameter has precedence.
+3. Any other _parameter_ changing configuration.
+4. Any configuration file drive root up to current folder
+5. Folder and subfolder of current folder. *This is, if called for a pjx, not only the pjx folder, any subfolder could have configuration file, valid for the files of this subfolder and it's subfolders.*
 
+This looks a bit confusing, but it works like reading the default, then reading all parameters except _tcCFG_File_ on top of it.
+
+If FoxBin2Prg silently fails, and no error or log file is created, check all the foxbin2prg.cfg files in the order above. A hidden config file might confuse the file creation. If no error message box is shown, check [DontShowErrors](FoxBin2Prg_Settings.md#dontshowerrors) setting or the respective parameter [cDontShowErrors](FoxBin2Prg_Run.md#dontshowerrors).
+
+**The log files hold spanish text. This is from FileName_Caps.exe.**
 
 ### Log to StdOut
 When running from a DOS window, you can get the output to console (same order as array obtained with get_Processed method,
