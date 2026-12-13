@@ -18,6 +18,11 @@ As far as possible these are the original documents. Changes are added where fun
 For recent verisons see 
 ![Picture](./pictures/FoxBin2Prg_Full_Change_History_vfpxreleasesmall.png) [FoxBin2PRG](https://github.com/fdbozzo/foxbin2prg)   
 
+## Remark
+Please check if there are changes to the options FoxBin2Prg.cfg configuration file.
+- See [Settings](FoxBin2Prg_Settings.md) for documentation
+- The file _foxbin2prg.cfg.txt_ in project root is the latest template of FoxBin2Prg configuration, _foxbin2prg.dbf.cfg.txt_ for table configuration.
+
 ## Full Change History
 This page is not only to get the history of the changes, but to keep a permanent list of people that have contributed to enhance FoxBin2Prg and that I feel as part of the ADN of this tool.
 
@@ -32,6 +37,7 @@ _**Note:** you can click on the version number for downloading this version from
 | |  | | **Bug Fix**: Fail to convert DBF with certain memo fields #147 (ddTech) |
 | | LScheffler | | **Bug Fix**: Table config (\<table\>.dbf.cfg): options silently ignored depending on trailing && comment #146 (ddTech) |
 | 2026/12/12 | | | **Enhancement**: Better debug options #148 (LScheffler). See [Settings](FoxBin2Prg_Settings.md) and [Debug](FoxBin2Prg_Internals.md#debug) for more information. |
+| 2026/12/13 | | | **Enhancement**: Some error messages will appear if allowed by debug or not. In special problems with parameters. (LScheffler) |
 | 2026/11/13 | LScheffler | [v1.21.07](https://github.com/fdbozzo/foxbin2prg/releases/tag/v1.21.07) | **Enhancement**: New modern icon.<br/>https://github.com/fdbozzo/foxbin2prg/pull/138 (ToniKoehler) |
 | | | | **Bug Fix**: Losing PROTECTED and HIDDEN attribute on empty custom methods.<br/> https://github.com/fdbozzo/foxbin2prg/pull/137 (ToniKoehler)<br/>**Note:** This might rewrite text files of otherwise untouched classes. |
 | 2026/10/24 | LScheffler | [v1.21.06](https://github.com/fdbozzo/foxbin2prg/releases/tag/v1.21.06) | **Bug Fix**: Leftover Debugmessage  #133 (ToniKoehler) |
@@ -480,4 +486,4 @@ _**Note:** you can click on the version number for downloading this version from
 This project is part of [VFPX](https://vfpx.github.io/).   
 
 ----
-Last changed: _2026/12/12_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
+Last changed: _2026/12/13_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)

@@ -8,6 +8,7 @@ This document shows the use of configuration files and the varius settings on Fo
 ## Table of contents
 - [Configuration file](#configuration-file)
   - [Multi config](#multi-configuration)
+    - [Object version](#object-version)
   - [Example](#example)
 - [Configuration file per table](#configuration-file-per-table)
 - [Syntax and errors](#syntax-and-errors)
@@ -162,6 +163,11 @@ For Forms, options _UseFormPerFile_, _RedirectFormPerFileToMain_, _RedirectFormT
 if _UseFormSettings_ is set to 0.   
 Setting _UseFormSettings_ to 1 will inhertit the values from the \*class\* options.   
 If _UseFormSettings_ is set to 0 after it was active, the values of the four options are rejected at all and reset to the corresponding \*class\* values.
+
+##### Object version
+If one calls the [Execute](FoxBin2Prg_Object.md#execute) method in the API, one can hand an or oCFG configuration object.
+This will have precedence over all configuration read from the file system.
+For the properties of this object, see table [Configuration file](#configuration-file) above.
 
 ###  Example
 This is a template of a configuration file as created with
