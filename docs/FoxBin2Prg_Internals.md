@@ -170,6 +170,7 @@ Starting from v1.19.21 arrays don't need to be preceded with "^" symbol, and met
 which makes this section more easy to maintain.
 
 ### Property Ordering
+ (Note: you need to unzip TESTS.zip first.)   
 On _Text_ files is easy, ordering for methods and properties is done in alphabetical way, like scctext does with methods.
 This makes comparisons easier and with less differences.   
 On _Binaries_, property ordering is a very different thing. No documentation is available about this,
@@ -194,7 +195,7 @@ rearranging some props will be an easy thing.
 These "props_*" files are necessary in the FoxBin2Prg install directory.
 
 It's recommended to use the EXE version that have all files included and is faster. **Note, the EXE must fit your version of VFP**.   
-Several Unit Tests (in TESTS directory) are made to make the best effort to cover the most typical use cases.
+Several Unit Tests (in TESTS directory, unzip TESTS.zip first.) are made to make the best effort to cover the most typical use cases.
 There is also an Excel spreedsheet with the compilation of properties of each class with the order that FoxPro uses internally,
 and a tab with the all-in-one order for the worst case.
 
@@ -246,6 +247,7 @@ The main purpose of FoxBin2Prg is to be used for Diff and Merge with a SCM tool,
 but there are use cases where exporting, importing or manipulating data is needed while making the conversions, and for those cases are this properties.
 
 #### This is a sample program
+ (Note: you need to unzip TESTS.zip first.)
 ````
 *-- DEMO HOOK FOR PROCESSING DBFs AND DB2
 LOCAL oFB AS 'c_foxbin2prg' OF 'c:\desa\foxbin2prg\foxbin2prg.prg'
@@ -469,7 +471,7 @@ Convert all files of a project.pjx to text:
 ````
 loCnv.execute( "<Path>\project.pjx", "*" )
 ````
-Return a `laProc` array of processed forms _**after**_ processing a project:
+Return a `laProc` array of processed forms _**after**_ processing a project:  (Note: you need to unzip TESTS.zip first.)
 ````
 DIMENSION laProcs(1,6)
 lnErr = loCnv.execute("C:\DESA\foxbin2prg\TESTS\DATOS_TEST\fb2p_test.pjx", "*", "", "", "1", "0", "1")
@@ -602,25 +604,25 @@ If FoxBin2Prg silently fails, and no error or log file is created, check all the
 
 ### Log to StdOut
 When running from a DOS window, you can get the output to console (same order as array obtained with get_Processed method,
-except that element 1 \[filename\] is shown last):
+except that element 1 \[filename\] is shown last): (Note: you need to unzip TESTS.zip first.)
 
 ````
 C:\DESA\foxbin2prg>foxbin2prg.exe "tests\datos_test\fb2p_dbc.dbc" | find /V
 ````
 
 ````
-I,P1,E0,S1,X0,c:\desa\foxbin2prg\tests\datos_test\fb2p_dbc.dbc
-O,P1,E0,S1,X1,c:\desa\foxbin2prg\tests\datos_test\fb2p_dbc.dc2
-O,P1,E0,S1,X1,c:\desa\foxbin2prg\tests\datos_test\fb2p_dbc.connection.remote_connection_dbf.dc2
-O,P1,E0,S1,X1,c:\desa\foxbin2prg\tests\datos_test\fb2p_dbc.connection.remote_connection_oracle.dc2
-O,P1,E0,S1,X1,c:\desa\foxbin2prg\tests\datos_test\fb2p_dbc.table.fb2p_depto.dc2
-O,P1,E0,S1,X1,c:\desa\foxbin2prg\tests\datos_test\fb2p_dbc.table.nombrelargodeldbf.dc2
-O,P1,E0,S1,X1,c:\desa\foxbin2prg\tests\datos_test\fb2p_dbc.view.rv_db_debug_setup.dc2
-O,P1,E0,S1,X1,c:\desa\foxbin2prg\tests\datos_test\fb2p_dbc.view.vista_local.dc2
-O,P1,E0,S1,X1,c:\desa\foxbin2prg\tests\datos_test\fb2p_dbc.view.vw_local_encuestas.dc2
-O,P1,E0,S1,X1,c:\desa\foxbin2prg\tests\datos_test\fb2p_dbc.view.vw_ora_convenios.dc2
-O,P1,E0,S1,X1,c:\desa\foxbin2prg\tests\datos_test\fb2p_dbc.view.vw_ora_dual.dc2
-O,P1,E0,S1,X1,c:\desa\foxbin2prg\tests\datos_test\fb2p_dbc.database.storedproceduressource.dc2
+I,P1,E0,S1,X0,c:\desa\foxbin2prg\TESTS\datos_test\fb2p_dbc.dbc
+O,P1,E0,S1,X1,c:\desa\foxbin2prg\TESTS\datos_test\fb2p_dbc.dc2
+O,P1,E0,S1,X1,c:\desa\foxbin2prg\TESTS\datos_test\fb2p_dbc.connection.remote_connection_dbf.dc2
+O,P1,E0,S1,X1,c:\desa\foxbin2prg\TESTS\datos_test\fb2p_dbc.connection.remote_connection_oracle.dc2
+O,P1,E0,S1,X1,c:\desa\foxbin2prg\TESTS\datos_test\fb2p_dbc.table.fb2p_depto.dc2
+O,P1,E0,S1,X1,c:\desa\foxbin2prg\TESTS\datos_test\fb2p_dbc.table.nombrelargodeldbf.dc2
+O,P1,E0,S1,X1,c:\desa\foxbin2prg\TESTS\datos_test\fb2p_dbc.view.rv_db_debug_setup.dc2
+O,P1,E0,S1,X1,c:\desa\foxbin2prg\TESTS\datos_test\fb2p_dbc.view.vista_local.dc2
+O,P1,E0,S1,X1,c:\desa\foxbin2prg\TESTS\datos_test\fb2p_dbc.view.vw_local_encuestas.dc2
+O,P1,E0,S1,X1,c:\desa\foxbin2prg\TESTS\datos_test\fb2p_dbc.view.vw_ora_convenios.dc2
+O,P1,E0,S1,X1,c:\desa\foxbin2prg\TESTS\datos_test\fb2p_dbc.view.vw_ora_dual.dc2
+O,P1,E0,S1,X1,c:\desa\foxbin2prg\TESTS\datos_test\fb2p_dbc.database.storedproceduressource.dc2
 ````
 
 #### First line
@@ -671,4 +673,4 @@ See [FoxBin2Prg and use with git](./FoxBin2Prg_git.md)
 This project is part of [VFPX](https://vfpx.github.io/).    
 
 ----
-Last changed: _2026/12/12_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
+Last changed: _2026/12/13_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
