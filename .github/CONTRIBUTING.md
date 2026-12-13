@@ -126,7 +126,7 @@ The standard procedure to create the Thor files is runing VFPXDeployment via Tho
 1. Run VFPXDeployment. It will set version number to EXE, compile, set several documentation and create the files for Thor.
 2. commit
 3. push to your fork
-4. Create a pull request
+4. Create a pull request to the **from_forks** branch, not to the master branch.
 
 ### Without VFPXDeployment
 If you do not use VFPXDeployment.   
@@ -149,4 +149,4 @@ In special:
 Thanks
 
 ----
-Last changed: _2026/12/11_ ![Picture](../docs/pictures/vfpxpoweredby_alternative.gif)
+Last changed: _2026/12/13_ ![Picture](../docs/pictures/vfpxpoweredby_alternative.gif)
