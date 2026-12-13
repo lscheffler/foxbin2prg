@@ -2526,13 +2526,15 @@ Define Class c_foxbin2prg As Session
 			Local toParentCFG As CL_CFG Of 'FOXBIN2PRG.PRG'
 		#Endif
 
-		Local lcConfigFile, lcLockFile, llExiste_CFG_EnDisco, llLockFileExists, llFirstRead, laConfig(1), I, lcConfData, lcExt, lcValue, lc_CFG_Path, lcConfigLine, laDirInfo(1,5) ;
+		Local lcConfigFile, lcLockFile, llExiste_CFG_EnDisco, llLockFileExists, llFirstRead, laConfig(1), I, lcConfData, lcExt, lcValue, lc_CFG_Path, laDirInfo(1,5) ;
 			, lnDirs, laDirs(1), llMasterEval, lcProp ;
 			, lo_CFG As CL_CFG Of 'FOXBIN2PRG.PRG' ;
 			, loCFG_Manual As CL_CFG Of 'FOXBIN2PRG.PRG' ;
 			, lo_Configuration As Collection ;
 			, loLang As CL_LANG Of 'FOXBIN2PRG.PRG' ;
-			, loEx As Exception, llSetSingleConfig, lc_Foxbin2prg_ConfigFile, lc_InputPath
+			, loEx As Exception, llSetSingleConfig, lc_Foxbin2prg_ConfigFile, lc_InputPath;
+			, lcParameter, lcValue
+
 
 		Try
 				With This As c_foxbin2prg Of 'FOXBIN2PRG.PRG'
@@ -2826,22 +2828,33 @@ Define Class c_foxbin2prg As Session
 *!*	Changerd by: SF 11.12.2026
 *!*	<pdm>
 *!*	<change date="{^2026-12-11,17:18:00}">Changerd by SF<br />
-*!*	from issue #146. Handling if inlene comment && is inside get_SeparatedLineAndComment, no need for further handler
+*!*	from issue #146. Handling if inline comment && is inside get_SeparatedLineAndComment, no need for further handler
+*!*	</change>
+*!*	</pdm>
+*!*	Changerd by: SF 13.12.2026
+*!*	<pdm>
+*!*	<change date="{^2026-12-11,17:18:00}">Changerd by SF<br />
+*!*	from issue #146. Reworking the whole parser to Parameter/Value
 *!*	</change>
 *!*	</pdm>
 
-							.set_Line( @lcConfigLine, @laConfig, m.I )
-							.get_SeparatedLineAndComment( @lcConfigLine )
-							laConfig(m.I)		= Lower( lcConfigLine )
+*							.set_Line( @lcConfigLine, @laConfig, m.I )
+*							.get_SeparatedLineAndComment( @lcConfigLine )
+*							laConfig(m.I)		= Lower( lcConfigLine )
+							lcParameter = Lower( Alltrim( Strextract( laConfig(m.I), '', ':', 1, 4 ), ' ', C_TAB ))
+							lcValue     = Alltrim( Strextract( laConfig(m.I), ':', '&'+'&', 1, 2 ), ' ', C_TAB )
 
 							Do Case
-								Case Empty( laConfig(m.I) ) Or Inlist( Left( laConfig(m.I), 1 ), '*', '#', '/', "'" )
+*								Case Empty( laConfig(m.I) ) Or Inlist( Left( laConfig(m.I), 1 ), '*', '#', '/', "'" )
+									Loop
+								Case Empty( lcParameter ) Or Inlist( Left( lcParameter, 1 ), '*', '#', '/', "'" )
 									Loop
 
 *settings for internal work, not processing
 * Depricated:
-								Case Left( laConfig(m.I), 17 ) == Lower('DontShowProgress:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 18 ) )
+								Case lcParameter = 'dontshowprogress:'
+*								Case Left( laConfig(m.I), 17 ) == Lower('DontShowProgress:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 18 ) )
 									If Not Inlist( Transform(tcDontShowProgress), '0', '1', '2' ) And Inlist( lcValue, '0', '1', '2' ) Then
 *!*	Changed by: SF 18.06.2026
 *!*	<pdm>
@@ -2856,17 +2869,19 @@ Define Class c_foxbin2prg As Session
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > tcDontShowProgress:         ' + Transform(tcDontShowProgress) )
 									Endif
 
-								Case Left( laConfig(m.I), 9 ) == Lower('Language:')
+								Case lcParameter = 'language:'
+*								Case Left( laConfig(m.I), 9 ) == Lower('Language:')
 *-- CASO ESPECIAL: El lenguaje no se guarda en lo_CFG, porque es un seteo Global.
 *SF removed, done in get_SeparatedLineAndComment
 *									lcValue	= Alltrim( Substr( laConfig(m.I), 10 , IIF('&'+'&'$laConfig(m.I), At('&'+'&', laConfig(m.I)) - 10, LEN(laConfig(m.I) ) ) ) )
-									lcValue	= Alltrim( Substr( laConfig(m.I), 10 ) )
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 10 ) )
 									.changeLanguage(lcValue)
 									lo_CFG.c_Language_In = m.lcValue
 									.writeLog( C_TAB + Justfname(lcConfigFile) + ' > Language:                   ' + Transform(lcValue) + ' (' + .c_Language + ')' )
 
-								Case Left( laConfig(m.I), 16 ) == Lower('ShowProgressbar:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 17 ) )
+								Case lcParameter = 'showprogressbar:'
+*								Case Left( laConfig(m.I), 16 ) == Lower('ShowProgressbar:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 17 ) )
 *!*	Changed by: SF 18.06.2026
 *!*	<pdm>
 *!*	<change date="{^2026-06-18,14:49:00}">Changed by: SF<br />
@@ -2883,24 +2898,27 @@ Define Class c_foxbin2prg As Session
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > ShowProgressbar:            ' + lcValue )
 									Endif
 
-								Case Left( laConfig(m.I), 15 ) == Lower('DontShowErrors:')
+								Case lcParameter = 'dontshowerrors:'
+*								Case Left( laConfig(m.I), 15 ) == Lower('DontShowErrors:')
 *-- Priorizo si tcDontShowErrors NO viene con "0" como parámetro, ya que los scripts vbs
 *-- los utilizan para sobreescribir la configuración por defecto de foxbin2prg.cfg
-									lcValue	= Alltrim( Substr( laConfig(m.I), 16 ) )
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 16 ) )
 									If Not Inlist( Transform(tcDontShowErrors), '0', '1' ) And Inlist( lcValue, '0', '1' ) Then
 										tcDontShowErrors	= lcValue
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > tcDontShowErrors:           ' + Transform(tcDontShowErrors) )
 									Endif
 
-								Case Left( laConfig(m.I), 18 ) == Lower('ExtraBackupLevels:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 19 ) )
+								Case lcParameter = 'extrabackuplevels:'
+*								Case Left( laConfig(m.I), 18 ) == Lower('ExtraBackupLevels:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 19 ) )
 									If Not Isdigit( Transform(tcExtraBackupLevels) ) And Isdigit( lcValue ) Then
 										tcExtraBackupLevels	= lcValue
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > tcExtraBackupLevels:        ' + Transform(tcExtraBackupLevels) )
 									Endif
 
-								Case Left( laConfig(m.I), 16 ) == Lower('BackgroundImage:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 17 ) )
+								Case lcParameter = 'backgroundimage:'
+*								Case Left( laConfig(m.I), 16 ) == Lower('BackgroundImage:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 17 ) )
 									Do Case
 										Case Empty(lcValue)
 											lo_CFG.c_BackgroundImage	= lcValue
@@ -2914,8 +2932,9 @@ Define Class c_foxbin2prg As Session
 											.writeLog( C_TAB + Justfname(lcConfigFile) + ' > BackgroundImage:            File not found:  ' + Transform(lo_CFG.c_BackgroundImage) )
 
 									Endcase
-								Case Left( laConfig(m.I), 6 ) == Lower('Debug:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 7 ) )
+								Case lcParameter = 'debug:'
+*								Case Left( laConfig(m.I), 6 ) == Lower('Debug:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 7 ) )
 									If Not Inlist( Transform(tcDebug), '0', '1', '2', '3', '4', '5', '6', '7');
 									 And Inlist( lcValue, '0', '1', '2', '3', '4', '5', '6', '7' ) Then
 										IF ISNULL(This.n_DebugP) THEN
@@ -2926,8 +2945,9 @@ Define Class c_foxbin2prg As Session
 									Endif
 
 *** DH 2021-03-04: handle n_HomeDir configuration setting
-								Case Left( laConfig(m.I), 8 ) == Lower('HomeDir:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 9 ) )
+								Case lcParameter = 'homedir:'
+*								Case Left( laConfig(m.I), 8 ) == Lower('HomeDir:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 9 ) )
 									If Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.n_HomeDir	= Int( Val( lcValue ) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > HomeDir:                    ' + Transform(lo_CFG.n_HomeDir) )
@@ -2935,71 +2955,81 @@ Define Class c_foxbin2prg As Session
 *** DH 2021-03-04: end of new code
 **************
 *Conversion operation by type
-								Case Left( laConfig(m.I), 23 ) == Lower('PJX_Conversion_Support:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
+								Case lcParameter = 'pjx_conversion_support:'
+*								Case Left( laConfig(m.I), 23 ) == Lower('PJX_Conversion_Support:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
 									If Inlist( lcValue, '0', '1', '2' ) Then
 										lo_CFG.n_PJX_Conversion_Support	= Int( Val( lcValue ) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > PJX_Conversion_Support:     ' + Transform(lo_CFG.n_PJX_Conversion_Support) )
 									Endif
 
-								Case Left( laConfig(m.I), 23 ) == Lower('VCX_Conversion_Support:')
+								Case lcParameter = 'vcx_conversion_support:'
+*								Case Left( laConfig(m.I), 23 ) == Lower('VCX_Conversion_Support:')
 									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
 									If Inlist( lcValue, '0', '1', '2' ) Then
 										lo_CFG.n_VCX_Conversion_Support	= Int( Val( lcValue ) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > VCX_Conversion_Support:     ' + Transform(lo_CFG.n_VCX_Conversion_Support) )
 									Endif
 
-								Case Left( laConfig(m.I), 23 ) == Lower('SCX_Conversion_Support:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
+								Case lcParameter = 'scx_conversion_support:'
+*								Case Left( laConfig(m.I), 23 ) == Lower('SCX_Conversion_Support:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
 									If Inlist( lcValue, '0', '1', '2' ) Then
 										lo_CFG.n_SCX_Conversion_Support	= Int( Val( lcValue ) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > SCX_Conversion_Support:     ' + Transform(lo_CFG.n_SCX_Conversion_Support) )
 									Endif
 
-								Case Left( laConfig(m.I), 23 ) == Lower('FRX_Conversion_Support:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
+								Case lcParameter = 'frx_conversion_support:'
+*								Case Left( laConfig(m.I), 23 ) == Lower('FRX_Conversion_Support:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
 									If Inlist( lcValue, '0', '1', '2' ) Then
 										lo_CFG.n_FRX_Conversion_Support	= Int( Val( lcValue ) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > FRX_Conversion_Support:     ' + Transform(lo_CFG.n_FRX_Conversion_Support) )
 									Endif
 
-								Case Left( laConfig(m.I), 23 ) == Lower('LBX_Conversion_Support:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
+								Case lcParameter = 'lbx_conversion_support:'
+*								Case Left( laConfig(m.I), 23 ) == Lower('LBX_Conversion_Support:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
 									If Inlist( lcValue, '0', '1', '2' ) Then
 										lo_CFG.n_LBX_Conversion_Support	= Int( Val( lcValue ) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > LBX_Conversion_Support:     ' + Transform(lo_CFG.n_LBX_Conversion_Support) )
 									Endif
 
-								Case Left( laConfig(m.I), 23 ) == Lower('MNX_Conversion_Support:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
+								Case lcParameter = 'mnx_conversion_support:'
+*								Case Left( laConfig(m.I), 23 ) == Lower('MNX_Conversion_Support:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
 									If Inlist( lcValue, '0', '1', '2' ) Then
 										lo_CFG.n_MNX_Conversion_Support	= Int( Val( lcValue ) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > MNX_Conversion_Support:     ' + Transform(lo_CFG.n_MNX_Conversion_Support) )
 									Endif
 
-								Case Left( laConfig(m.I), 23 ) == Lower('DBF_Conversion_Support:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
+								Case lcParameter = 'dbf_conversion_support:'
+*								Case Left( laConfig(m.I), 23 ) == Lower('DBF_Conversion_Support:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
 									If Inlist( lcValue, '0', '1', '2', '4', '8' ) Then
 										lo_CFG.n_DBF_Conversion_Support	= Int( Val( lcValue ) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > DBF_Conversion_Support:     ' + Transform(lo_CFG.n_DBF_Conversion_Support) )
 									Endif
 
-								Case Left( laConfig(m.I), 23 ) == Lower('DBC_Conversion_Support:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
+								Case lcParameter = 'dbc_conversion_support:'
+*								Case Left( laConfig(m.I), 23 ) == Lower('DBC_Conversion_Support:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
 									If Inlist( lcValue, '0', '1', '2' ) Then
 										lo_CFG.n_DBC_Conversion_Support	= Int( Val( lcValue ) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > DBC_Conversion_Support:     ' + Transform(lo_CFG.n_DBC_Conversion_Support) )
 									Endif
 
-								Case Left( laConfig(m.I), 23 ) == Lower('FKY_Conversion_Support:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
+								Case lcParameter = 'fky_conversion_support:'
+*								Case Left( laConfig(m.I), 23 ) == Lower('FKY_Conversion_Support:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
 									If Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.n_FKY_Conversion_Support	= Int( Val( lcValue ) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > FKY_Conversion_Support:     ' + Transform(lo_CFG.n_FKY_Conversion_Support) )
 									Endif
 
-								Case Left( laConfig(m.I), 23 ) == Lower('MEM_Conversion_Support:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
+								Case lcParameter = 'mem_conversion_support:'
+*								Case Left( laConfig(m.I), 23 ) == Lower('MEM_Conversion_Support:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 24 ) )
 									If Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.n_MEM_Conversion_Support	= Int( Val( lcValue ) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > MEM_Conversion_Support:     ' + Transform(lo_CFG.n_MEM_Conversion_Support) )
@@ -3012,8 +3042,9 @@ Define Class c_foxbin2prg As Session
 *!*	Changed by: LScheffler 19.03.2023
 * additional options controlling
 * files in non subpath of the PJX
-								Case Left( laConfig(m.I), 16 ) == Lower('CheckFileInPath:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 17 ) )
+								Case lcParameter = 'checkfileinpath:'
+*								Case Left( laConfig(m.I), 16 ) == Lower('CheckFileInPath:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 17 ) )
 									If Inlist( lcValue, '0', '1', '2', '3', '4', '5', '6' ) Then
 										lo_CFG.n_CheckFileInPath	= Int( Val(lcValue) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > CheckFileInPath:            ' + Transform(lcValue) )
@@ -3026,8 +3057,9 @@ Define Class c_foxbin2prg As Session
 * - splitt of DBC separated from VCX/SCX
 * - new operations of DBF
 *VCX
-								Case Left( laConfig(m.I), 16 ) == Lower('UseClassPerFile:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 17 ) )
+								Case lcParameter = 'useclassperfile:'
+*								Case Left( laConfig(m.I), 16 ) == Lower('UseClassPerFile:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 17 ) )
 									If Inlist( lcValue, '0', '1', '2' ) Then
 										lo_CFG.n_UseClassPerFile	= Int( Val(lcValue) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > UseClassPerFile:            ' + Transform(lcValue) )
@@ -3041,8 +3073,9 @@ Define Class c_foxbin2prg As Session
 										Endif
 									Endif
 
-								Case Left( laConfig(m.I), 27 ) == Lower('RedirectClassPerFileToMain:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 28 ) )
+								Case lcParameter = 'redirectclassperfiletomain:'
+*								Case Left( laConfig(m.I), 27 ) == Lower('RedirectClassPerFileToMain:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 28 ) )
 									If Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.l_RedirectClassPerFileToMain	= ( Transform(lcValue) == '1' )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > RedirectClassPerFileToMain: ' + Transform(lcValue) )
@@ -3059,8 +3092,9 @@ Define Class c_foxbin2prg As Session
 *!*	Changed by: LScheffler 04.3.2021
 *!*	change date="{^2021-03-04,13:12:00}"
 * new value 2, just add one class
-								Case Left( laConfig(m.I), 18 ) == Lower('RedirectClassType:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 19 ) )
+								Case lcParameter = 'redirectclasstype:'
+*								Case Left( laConfig(m.I), 18 ) == Lower('RedirectClassType:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 19 ) )
 									If Inlist( lcValue, '0', '1', '2' ) Then
 										lo_CFG.n_RedirectClassType	= Int( Val( lcValue ) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > RedirectClassType:          ' + Transform(lcValue) )
@@ -3071,8 +3105,9 @@ Define Class c_foxbin2prg As Session
 									Endif
 *!*	/Changed by: LScheffler 04.3.2021
 
-								Case Left( laConfig(m.I), 18 ) == Lower('ClassPerFileCheck:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 19 ) )
+								Case lcParameter = 'classperfilecheck:'
+*								Case Left( laConfig(m.I), 18 ) == Lower('ClassPerFileCheck:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 19 ) )
 									If Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.l_ClassPerFileCheck	= ( Transform(lcValue) == '1' )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > ClassPerFileCheck:          ' + Transform(lcValue) )
@@ -3089,8 +3124,9 @@ Define Class c_foxbin2prg As Session
 */VCX
 
 *Forms
-								Case Left( laConfig(m.I), 16 ) == Lower('UseFormSettings:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 17 ) )
+								Case lcParameter = 'useformsettings:'
+*								Case Left( laConfig(m.I), 16 ) == Lower('UseFormSettings:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 17 ) )
 									If Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.l_UseFormSettings	= ( Transform(lcValue) == '1' )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > UseFormSettings:            ' + Transform(lcValue) )
@@ -3106,30 +3142,34 @@ Define Class c_foxbin2prg As Session
 										Endif
 									Endif
 
-								Case Left( laConfig(m.I), 15 ) == Lower('UseFormPerFile:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 16 ) )
+								Case lcParameter = 'useformperfile:'
+*								Case Left( laConfig(m.I), 15 ) == Lower('UseFormPerFile:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 16 ) )
 									If lo_CFG.l_UseFormSettings AND Inlist( lcValue, '0', '1', '2' ) Then
 										lo_CFG.n_UseFormPerFile	= Int( Val(lcValue) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > UseFormPerFile:             ' + Transform(lcValue) )
 									Endif
 
-								Case Left( laConfig(m.I), 26 ) == Lower('RedirectFormPerFileToMain:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 27 ) )
+								Case lcParameter = 'redirectformperfiletomain:'
+*								Case Left( laConfig(m.I), 26 ) == Lower('RedirectFormPerFileToMain:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 27 ) )
 									If lo_CFG.l_UseFormSettings AND Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.l_RedirectFormPerFileToMain	= ( Transform(lcValue) == '1' )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > RedirectFormPerFileToMain:  ' + Transform(lcValue) )
 									Endif
 
-								Case Left( laConfig(m.I), 17 ) == Lower('RedirectFormType:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 18 ) )
+								Case lcParameter = 'redirectformtype:'
+*								Case Left( laConfig(m.I), 17 ) == Lower('RedirectFormType:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 18 ) )
 									If lo_CFG.l_UseFormSettings AND Inlist( lcValue, '0', '1', '2' ) Then
 										lo_CFG.n_RedirectFormType	= Int( Val( lcValue ) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > RedirectFormType:           ' + Transform(lcValue) )
 									Endif
 *!*	/Changed by: LScheffler 04.3.2021
 
-								Case Left( laConfig(m.I), 17 ) == Lower('FormPerFileCheck:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 18 ) )
+								Case lcParameter = 'formperfilecheck:'
+*								Case Left( laConfig(m.I), 17 ) == Lower('FormPerFileCheck:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 18 ) )
 									If lo_CFG.l_UseFormSettings AND Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.l_FormPerFileCheck	= ( Transform(lcValue) == '1' )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > FormPerFileCheck:           ' + Transform(lcValue) )
@@ -3137,8 +3177,9 @@ Define Class c_foxbin2prg As Session
 */Forms
 
 *Databases
-								Case Left( laConfig(m.I), 15 ) == Lower('OldFilesPerDBC:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 16 ) )
+								Case lcParameter = 'oldfilesperdbc:'
+*								Case Left( laConfig(m.I), 15 ) == Lower('OldFilesPerDBC:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 16 ) )
 									If Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.l_OldFilesPerDBC	= ( Transform(lcValue) == '1' )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > OldFilesPerDBC:             ' + Transform(lcValue) )
@@ -3152,22 +3193,25 @@ Define Class c_foxbin2prg As Session
 										Endif
 									Endif
 
-								Case Left( laConfig(m.I), 15 ) == Lower('UseFilesPerDBC:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 16 ) )
+								Case lcParameter = 'usefilesperdbc:'
+*								Case Left( laConfig(m.I), 15 ) == Lower('UseFilesPerDBC:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 16 ) )
 									If lo_CFG.l_OldFilesPerDBC And Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.n_UseFilesPerDBC	= Int( Val(lcValue) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > UseFilesPerDBC:             ' + Transform(lcValue) )
 									Endif
 
-								Case Left( laConfig(m.I), 25 ) == Lower('RedirectFilePerDBCToMain:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 26 ) )
+								Case lcParameter = 'redirectfileperdbctomain:'
+*								Case Left( laConfig(m.I), 25 ) == Lower('RedirectFilePerDBCToMain:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 26 ) )
 									If lo_CFG.l_OldFilesPerDBC And Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.l_RedirectFilePerDBCToMain	= ( Transform(lcValue) == '1' )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > RedirectFilePerDBCToMain:   ' + Transform(lcValue) )
 									Endif
 
-								Case Left( laConfig(m.I), 16 ) == Lower('ItemPerDBCCheck:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 17 ) )
+								Case lcParameter = 'itemperdbccheck:'
+*								Case Left( laConfig(m.I), 16 ) == Lower('ItemPerDBCCheck:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 17 ) )
 									If lo_CFG.l_OldFilesPerDBC And Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.l_ItemPerDBCCheck	= ( Transform(lcValue) == '1' )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > ItemPerDBCCheck:            ' + Transform(lcValue) )
@@ -3176,8 +3220,9 @@ Define Class c_foxbin2prg As Session
 */-------- setting for container files (not pjx) --------
 
 *!*	LScheffler 30.08.2023
-								Case Left( laConfig(m.I), 19 ) == Lower('InhibitInheritance:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 20 ) )
+								Case lcParameter = 'inhibitinheritance:'
+*								Case Left( laConfig(m.I), 19 ) == Lower('InhibitInheritance:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 20 ) )
 									If Inlist( lcValue, '0', '1' , '2' , '3' ) Then
 										IF llSetSingleConfig THEN
 										 lo_CFG.n_InhibitInheritance	=  Int( Val( lcValue ) )
@@ -3188,49 +3233,56 @@ Define Class c_foxbin2prg As Session
 									ENDIF
 
 *general files
-								Case Left( laConfig(m.I), 13 ) == Lower('NoTimestamps:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 14 ) )
+								Case lcParameter = 'notimestamps:'
+*								Case Left( laConfig(m.I), 13 ) == Lower('NoTimestamps:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 14 ) )
 									If Not Inlist( Transform(tcNoTimestamps), '0', '1' ) And Inlist( lcValue, '0', '1' ) Then
 										tcNoTimestamps	= lcValue
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > tcNoTimestamps:             ' + Transform(tcNoTimestamps) )
 									Endif
 
-								Case Left( laConfig(m.I), 14 ) == Lower('ClearUniqueID:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 15 ) )
+								Case lcParameter = 'clearuniqueid:'
+*								Case Left( laConfig(m.I), 14 ) == Lower('ClearUniqueID:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 15 ) )
 									If Not Inlist( Transform(tcClearUniqueID), '0', '1' ) And Inlist( lcValue, '0', '1' ) Then
 										tcClearUniqueID	= lcValue
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > ClearUniqueID:              ' + Transform(lcValue) )
 									Endif
 
-								Case Left( laConfig(m.I), 20 ) == Lower('OptimizeByFilestamp:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 21 ) )
+								Case lcParameter = 'optimizebyfilestamp:'
+*								Case Left( laConfig(m.I), 20 ) == Lower('OptimizeByFilestamp:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 21 ) )
 									If Not Inlist( Transform(tcOptimizeByFilestamp), '0', '1', '2' ) And Inlist( lcValue, '0', '1', '2' ) Then
 										tcOptimizeByFilestamp	= lcValue
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > OptimizeByFilestamp:        ' + Transform(lcValue) )
 									Endif
 
-								Case Left( laConfig(m.I), 24 ) == Lower('RemoveNullCharsFromCode:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 25 ) )
+								Case lcParameter = 'removenullcharsfromcode:'
+*								Case Left( laConfig(m.I), 24 ) == Lower('RemoveNullCharsFromCode:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 25 ) )
 									If Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.l_RemoveNullCharsFromCode	= ( Transform(lcValue) == '1' )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > RemoveNullCharsFromCode:    ' + Transform(lcValue) )
 									Endif
 
-								Case Left( laConfig(m.I), 25 ) == Lower('RemoveZOrderSetFromProps:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 26 ) )
+								Case lcParameter = 'removezordersetfromprops:'
+*								Case Left( laConfig(m.I), 25 ) == Lower('RemoveZOrderSetFromProps:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 26 ) )
 									If Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.l_RemoveZOrderSetFromProps	= ( Transform(lcValue) == '1' )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > RemoveZOrderSetFromProps:   ' + Transform(lcValue) )
 									Endif
 
 								Case Left( laConfig(I), 17 ) == Lower('PRG_Compat_Level:')
-									lcValue	= Alltrim( Substr( laConfig(I), 18 ) )
+*								Case Left( laConfig(I), 17 ) == Lower('PRG_Compat_Level:')
+*									lcValue	= Alltrim( Substr( laConfig(I), 18 ) )
 									lo_CFG.n_PRG_Compat_Level	= Int( Val( lcValue ) )
 									.writeLog( C_TAB + Justfname(lcConfigFile) + ' > PRG_Compat_Level:           ' + Transform(lo_CFG.n_PRG_Compat_Level) )
 
 *pjx special
-								Case Left( laConfig(m.I), 12 ) == Lower('BodyDevInfo:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 13 ) )
+								Case lcParameter = 'bodydevinfo:'
+*								Case Left( laConfig(m.I), 12 ) == Lower('BodyDevInfo:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 13 ) )
 *** DH 2024-08-26: support 2 as a value
 *									If Inlist( lcValue, '0', '1' ) Then
 									If Inlist( lcValue, '0', '1', '2' ) Then
@@ -3241,59 +3293,75 @@ Define Class c_foxbin2prg As Session
 
 
 *dbf special
-								Case Left( laConfig(m.I), 19 ) == Lower('ClearDBFLastUpdate:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 20 ) )
+								Case lcParameter = 'cleardbflastupdate:'
+*								Case Left( laConfig(m.I), 19 ) == Lower('ClearDBFLastUpdate:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 20 ) )
 									If Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.l_ClearDBFLastUpdate	= ( Transform(lcValue) == '1' )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > ClearDBFLastUpdate:         ' + Transform(lcValue) )
 									Endif
 
-								Case Left( laConfig(m.I), 25 ) == Lower('ExcludeDBFAutoincNextval:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 26 ) )
+								Case lcParameter = 'excludedbfautoincnextval:'
+*								Case Left( laConfig(m.I), 25 ) == Lower('ExcludeDBFAutoincNextval:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 26 ) )
 									If Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.n_ExcludeDBFAutoincNextval	= Int( Val( lcValue ) )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > ExcludeDBFAutoincNextval:   ' + Transform(lo_CFG.n_ExcludeDBFAutoincNextval) )
 									Endif
 
-								Case Left( laConfig(m.I), 24 ) == Lower('DBF_Conversion_Included:')
+								Case lcParameter = 'dbf_conversion_included:'
+*								Case Left( laConfig(m.I), 24 ) == Lower('DBF_Conversion_Included:')
 *SF removed, done in get_SeparatedLineAndComment
 *									lcValue	= Alltrim( Substr( laConfig(m.I), 25 , IIF('&'+'&'$laConfig(m.I), At('&'+'&', laConfig(m.I)) - 25, LEN(laConfig(m.I) ) ) ) )
-									lcValue	= Alltrim( Substr( laConfig(m.I), 25 ) )
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 25 ) )
 									If Not Empty(lcValue) Then
 										lo_CFG.c_DBF_Conversion_Included	= lcValue
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > DBF_Conversion_Included:    ' + Transform(lo_CFG.c_DBF_Conversion_Included) )
 									Endif
 
-								Case Left( laConfig(m.I), 24 ) == Lower('DBF_Conversion_Excluded:')
+								Case lcParameter = 'dbf_conversion_excluded:'
+*								Case Left( laConfig(m.I), 24 ) == Lower('DBF_Conversion_Excluded:')
 *SF removed, done in get_SeparatedLineAndComment
 *									lcValue	= Alltrim( Substr( laConfig(m.I), 25 , IIF('&'+'&'$laConfig(m.I), At('&'+'&', laConfig(m.I)) - 25, LEN(laConfig(m.I) ) ) ) )
-									lcValue	= Alltrim( Substr( laConfig(m.I), 25 ) )
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 25 ) )
 									If Not Empty(lcValue) Then
 										lo_CFG.c_DBF_Conversion_Excluded	= lcValue
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > DBF_Conversion_Excluded:    ' + Transform(lo_CFG.c_DBF_Conversion_Excluded) )
 									Endif
 
-								Case Left( laConfig(m.I), 19 ) == Lower('DBF_BinChar_Base64:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 20 ) )
+								Case lcParameter = 'dbf_binchar_base64:'
+*								Case Left( laConfig(m.I), 19 ) == Lower('DBF_BinChar_Base64:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 20 ) )
 									If Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.l_DBF_BinChar_Base64	= ( Transform(lcValue) == '1' )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > DBF_BinChar_Base64:         ' + Transform(lcValue) )
 									Endif
 
-								Case Left( laConfig(m.I), 19 ) == Lower('DBF_IncludeDeleted:')
-									lcValue	= Alltrim( Substr( laConfig(m.I), 20 ) )
+								Case lcParameter = 'dbf_includedeleted:'
+*								Case Left( laConfig(m.I), 19 ) == Lower('DBF_IncludeDeleted:')
+*									lcValue	= Alltrim( Substr( laConfig(m.I), 20 ) )
 									If Inlist( lcValue, '0', '1' ) Then
 										lo_CFG.l_DBF_IncludeDeleted	= ( Transform(lcValue) == '1' )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > DBF_IncludeDeleted:         ' + Transform(lcValue) )
 									Endif
 
 *Text file extensions
-								Case Left( laConfig(m.I), 10 ) == Lower('Extension:')
-									lcConfData	= Alltrim( Substr( laConfig(m.I), 11 ) )
-									lcExt		= Alltrim( Getwordnum( lcConfData, 1, '=' ) )
+								Case lcParameter = 'extension:'
+*								Case Left( laConfig(m.I), 10 ) == Lower('Extension:')
+*									lcConfData	= Alltrim( Substr( laConfig(m.I), 11 ) )
+*									lcExt		= Alltrim( Getwordnum( lcConfData, 1, '=' ) )
+*									lcProp		= 'c_' + lcExt
+*									If Pemstatus( lo_CFG, lcProp, 5 )
+*										lcValue	= Upper( Alltrim( Getwordnum( lcConfData, 2, '=' ) ) )
+*										lo_CFG.AddProperty( lcProp, lcValue )
+*.writeLog( 'Reconfiguración de extensión:' + ' ' + lcExt + ' a ' + lcValue )
+*										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > ' + loLang.C_EXTENSION_RECONFIGURATION_LOC + ' ' + lcExt + ' -> ' + lcValue )
+*									Endif
+
+									lcExt		= Alltrim( Getwordnum( lcValue, 1, '=' ) )
 									lcProp		= 'c_' + lcExt
 									If Pemstatus( lo_CFG, lcProp, 5 )
-										lcValue	= Upper( Alltrim( Getwordnum( lcConfData, 2, '=' ) ) )
+										lcValue	= Upper( Alltrim( Getwordnum( lcValue, 2, '=' ) ) )
 										lo_CFG.AddProperty( lcProp, lcValue )
 *.writeLog( 'Reconfiguración de extensión:' + ' ' + lcExt + ' a ' + lcValue )
 										.writeLog( C_TAB + Justfname(lcConfigFile) + ' > ' + loLang.C_EXTENSION_RECONFIGURATION_LOC + ' ' + lcExt + ' -> ' + lcValue )
@@ -3635,13 +3703,15 @@ Define Class c_foxbin2prg As Session
 * to_out_DBF_CFG			(@?    OUT) Objeto CFG del DBF indicado, con las propiedades que contenga el CFG y sus valores
 * RETORNO					(v?    OUT) Devuelve 0 si no existe el archivo CFG y 1 si lo encuentra
 *---------------------------------------------------------------------------------------------------
-		Lparameters  tc_InputFile As String, to_out_DBF_CFG As Object, tlGenerateLog As Boolean
+		Lparameters  tc_InputFile As String, to_out_DBF_CFG As Object
 		
 		#If .F.
 			Local to_out_DBF_CFG As CL_DBF_CFG Of 'FOXBIN2PRG.PRG'
 		#Endif
 
-		Local lcTableCFG, lnFileCount, laDirFile(1,5), I, lcConfigItem, lcValue
+		Local lcTableCFG, lnFileCount, laDirFile(1,5), I, lcValue;
+				, lcParameter, lcValue
+
 		lcTableCFG	= tc_InputFile + '.CFG'
 		lnFileCount	= Adir(laDirFile, lcTableCFG)
 		to_out_DBF_CFG	= .NULL.
@@ -3650,10 +3720,8 @@ Define Class c_foxbin2prg As Session
 
 			to_out_DBF_CFG	= Createobject("CL_DBF_CFG")
 
-			If tlGenerateLog Then
-				This.writeLog()
-				This.writeLog('	> Found DBF configuration file: ' + lcTableCFG)
-			Endif
+			This.writeLog()
+			This.writeLog('	> Found DBF configuration file: ' + lcTableCFG)
 
 			For I = 1 To Alines( laConfig, Filetostr( lcTableCFG ), 1+4 )
 *!*	Changerd by: SF 11.12.2026
@@ -3664,44 +3732,52 @@ Define Class c_foxbin2prg As Session
 *!*	Set line handling to standards of evaluateConfiguration, removed handling of &&
 *!*	</change>
 *!*	</pdm>
-				.set_Line( @lcConfigItem, @laConfig, m.I )
-				.get_SeparatedLineAndComment( @lcConfigItem )
-				lcConfigItem	= Lower( lcConfigItem )
+*!*	Changerd by: SF 13.12.2026
+*!*	<pdm>
+*!*	<change date="{^2026-12-11,17:18:00}">Changerd by SF<br />
+*!*	from issue #146. Reworking the whole parser to Parameter/Value
+*!*	</change>
+*!*	</pdm>
+
+*				.set_Line( @lcConfigItem, @laConfig, m.I )
+*				.get_SeparatedLineAndComment( @lcConfigItem )
+*				lcConfigItem	= Lower( lcConfigItem )
+				lcParameter = Lower( Alltrim( Strextract( laConfig(m.I), '', ':', 1, 4 ), ' ', C_TAB ))
+				lcValue     = Alltrim( Strextract( laConfig(m.I), ':', '&'+'&', 1, 2 ), ' ', C_TAB )
 
 				Do Case
-					Case Inlist( Left( lcConfigItem, 1 ), '*', '#', '/', "'" )
+					Case Inlist( Left( lcValue, 1 ), '*', '#', '/', "'" )
 						Loop
 
-					Case Left( lcConfigItem, 23 ) == Lower('DBF_Conversion_Support:')
-						lcValue	= Alltrim( Substr( lcConfigItem, 24 ) )
+					Case lcParameter = 'dbf_conversion_support:'
+*					Case Left( lcConfigItem, 23 ) == Lower('DBF_Conversion_Support:')
+*						lcValue	= Alltrim( Substr( lcConfigItem, 24 ) )
 						If Inlist( lcValue, '0', '1', '2', '4', '8' ) THEN
 							to_out_DBF_CFG.n_DBF_Conversion_Support	= Val( lcValue )
-							If tlGenerateLog Then
-								This.writeLog('		' + Justfname(lcTableCFG) + ' > DBF_Conversion_Support: ' + Transform(to_out_DBF_CFG.n_DBF_Conversion_Support) )
-							Endif
+							This.writeLog('		' + Justfname(lcTableCFG) + ' > DBF_Conversion_Support: ' + Transform(to_out_DBF_CFG.n_DBF_Conversion_Support) )
 						Endif &&Inlist( lcValue, '0', '1', '2', '4', '8' ) 
 
-					Case Left( lcConfigItem, 21 ) == Lower('DBF_Conversion_Order:')
-						to_out_DBF_CFG.DBF_Conversion_Order		= Alltrim( Substr( lcConfigItem, 22 ) )
-						If tlGenerateLog Then
-							This.writeLog('		' + Justfname(lcTableCFG) + ' > DBF_Conversion_Order: ' + to_out_DBF_CFG.DBF_Conversion_Order )
-						Endif
+					Case lcParameter = 'dbf_conversion_order:'
+*					Case Left( lcConfigItem, 21 ) == Lower('DBF_Conversion_Order:')
+*						to_out_DBF_CFG.DBF_Conversion_Order		= Alltrim( Substr( lcConfigItem, 22 ) )
+						to_out_DBF_CFG.DBF_Conversion_Order		= lcValue
+						This.writeLog('		' + Justfname(lcTableCFG) + ' > DBF_Conversion_Order: ' + to_out_DBF_CFG.DBF_Conversion_Order )
 
-					Case Left( lcConfigItem, 25 ) == Lower('DBF_Conversion_Condition:')
-						to_out_DBF_CFG.DBF_Conversion_Condition	= Alltrim( Substr( lcConfigItem, 26 ) )
-						If tlGenerateLog Then
-							This.writeLog('		' + Justfname(lcTableCFG) + ' > DBF_Conversion_Condition: ' + to_out_DBF_CFG.DBF_Conversion_Condition )
-						Endif
+					Case lcParameter = 'dbf_conversion_condition:'
+*					Case Left( lcConfigItem, 25 ) == Lower('DBF_Conversion_Condition:')
+*						to_out_DBF_CFG.DBF_Conversion_Condition	= Alltrim( Substr( lcConfigItem, 26 ) )
+						to_out_DBF_CFG.DBF_Conversion_Condition	= lcValue
+						This.writeLog('		' + Justfname(lcTableCFG) + ' > DBF_Conversion_Condition: ' + to_out_DBF_CFG.DBF_Conversion_Condition )
 
 *!*	Changed by: LScheffler 18.03.2021
 *!*	change date="{^2021-03-18,10:57:00}"
 * additional options controlling
 * - new operations of DBF, additional list of non structural index files
-					Case Left( lcConfigItem, 14 ) == Lower('DBF_IndexList:')
-						to_out_DBF_CFG.DBF_IndexList	= Alltrim( Substr( lcConfigItem, 15 ) )
-						If tlGenerateLog Then
-							This.writeLog('		' + Justfname(lcTableCFG) + ' >DBF_IndexList:           ' + Transform(to_out_DBF_CFG.DBF_IndexList) )
-						Endif
+					Case lcParameter = 'dbf_indexlist:'
+*					Case Left( lcConfigItem, 14 ) == Lower('DBF_IndexList:')
+*						to_out_DBF_CFG.DBF_IndexList	= Alltrim( Substr( lcConfigItem, 15 ) )
+						to_out_DBF_CFG.DBF_IndexList	= lcValue
+						This.writeLog('		' + Justfname(lcTableCFG) + ' >DBF_IndexList:           ' + Transform(to_out_DBF_CFG.DBF_IndexList) )
 *!*	/Changed by: LScheffler 18.03.2021
 
 *!*	Changed by: LScheffler 21.02.2021
@@ -3709,22 +3785,20 @@ Define Class c_foxbin2prg As Session
 * additional options controlling
 * - new operations of DBF
 *!*	/Changed by: LScheffler 21.02.2021
-					Case Left( lcConfigItem, 19 ) == Lower('DBF_BinChar_Base64:')
-						lcValue	= Alltrim( Substr( lcConfigItem, 20 ) )
+					Case lcParameter = 'dbf_binchar_base64:'
+*					Case Left( lcConfigItem, 19 ) == Lower('DBF_BinChar_Base64:')
+*						lcValue	= Alltrim( Substr( lcConfigItem, 20 ) )
 						If Inlist( m.lcValue, '0', '1' ) Then
 							to_out_DBF_CFG.l_DBF_BinChar_Base64  	= TRANSFORM( m.lcValue ) == '1'
-							If tlGenerateLog Then
-								This.writeLog('		' + Justfname(lcTableCFG) + ' > DBF_BinChar_Base64:     ' + Transform(to_out_DBF_CFG.l_DBF_BinChar_Base64) )
-							Endif
+							This.writeLog('		' + Justfname(lcTableCFG) + ' > DBF_BinChar_Base64:     ' + Transform(to_out_DBF_CFG.l_DBF_BinChar_Base64) )
 						Endif
 
-					Case Left( lcConfigItem, 19 ) == Lower('DBF_IncludeDeleted:')
-						lcValue	= Alltrim( Substr( lcConfigItem, 20 ) )
+					Case lcParameter = 'dbf_includedeleted:'
+*					Case Left( lcConfigItem, 19 ) == Lower('DBF_IncludeDeleted:')
+*						lcValue	= Alltrim( Substr( lcConfigItem, 20 ) )
 						If Inlist( m.lcValue, '0', '1' ) Then
 							to_out_DBF_CFG.l_DBF_IncludeDeleted  	= TRANSFORM( m.lcValue ) == '1'
-							If tlGenerateLog Then
-								This.writeLog('		' + Justfname(lcTableCFG) + ' > DBF_IncludeDeleted:     ' + Transform(to_out_DBF_CFG.l_DBF_IncludeDeleted) )
-							Endif
+							This.writeLog('		' + Justfname(lcTableCFG) + ' > DBF_IncludeDeleted:     ' + Transform(to_out_DBF_CFG.l_DBF_IncludeDeleted) )
 						Endif
 *!*	/Changed by: LScheffler 21.02.2021
 *!*	/Changerd by SF 11.12.2026
@@ -3732,9 +3806,7 @@ Define Class c_foxbin2prg As Session
 				Endcase
 			Endfor
 
-			If tlGenerateLog Then
-				This.writeLog()
-			Endif
+			This.writeLog()
 
 		Endif
 
@@ -3808,7 +3880,7 @@ Define Class c_foxbin2prg As Session
 			Do Case
 				Case '\' $ tcFileName And lcExt == 'DBF'
 					lcDir		= Justpath(tcFileName)
-					.get_DBF_Configuration(tcFileName, @loDBF_CFG, .T.)
+					.get_DBF_Configuration(tcFileName, @loDBF_CFG )
 				Case Not Empty(tcDir)
 					lcDir		= tcDir
 				Case Vartype( tcFileName ) = "C"
@@ -3871,7 +3943,7 @@ Define Class c_foxbin2prg As Session
 			Do Case
 				Case '\' $ tcFileName And lcExt == .c_DB2
 					lcDir		= Justpath(tcFileName)
-					.get_DBF_Configuration(tcFileName, @loDBF_CFG, .T.)
+					.get_DBF_Configuration(tcFileName, @loDBF_CFG)
 				Case Not Empty(tcDir)
 					lcDir		= tcDir
 				Case Vartype( tcFileName ) = "C"
@@ -3918,7 +3990,7 @@ Define Class c_foxbin2prg As Session
 					If '\' $ tcFileName And Inlist(lcExt, .c_DB2, 'DBF') Then
 						lcFilename	= Forceext(tcFileName, 'DBF')
 						lcDir		= Justpath(lcFilename)
-						.get_DBF_Configuration(lcFilename, @loDBF_CFG, tlGenerarLog)
+						.get_DBF_Configuration(lcFilename, @loDBF_CFG)
 					Else
 						lcDir		= Sys(5) + Curdir()
 					Endif
@@ -5648,7 +5720,7 @@ Define Class c_foxbin2prg As Session
 							.changeFileAttribute( Forceext( .c_InputFile, .c_LB2 ), lcForceAttribs )
 
 						Case lcExtension = 'DBF'
-							lnFileCount	= .get_DBF_Configuration( Forceext(.c_InputFile, 'DBF'), @loDBF_CFG, .T. )
+							lnFileCount	= .get_DBF_Configuration( Forceext(.c_InputFile, 'DBF'), @loDBF_CFG )
 							If !Iif(Isnull(loDBF_CFG), Inlist(.n_DBF_Conversion_Support, 1, 2, 4, 8), Inlist(loDBF_CFG.n_DBF_Conversion_Support, 1, 2, 4, 8) )
 								Error (Textmerge(loLang.C_FILE_NAME_IS_NOT_SUPPORTED_LOC))
 							Endif
@@ -5740,7 +5812,7 @@ Define Class c_foxbin2prg As Session
 							.changeFileAttribute( Forceext( .c_InputFile, 'LBT' ), lcForceAttribs )
 
 						Case lcExtension = .c_DB2
-							lnFileCount	= .get_DBF_Configuration( Forceext(.c_InputFile, 'DBF'), @loDBF_CFG, .T. )
+							lnFileCount	= .get_DBF_Configuration( Forceext(.c_InputFile, 'DBF'), @loDBF_CFG )
 							If !Iif(Isnull(loDBF_CFG), Inlist(.n_DBF_Conversion_Support, 2, 8), Inlist(loDBF_CFG.n_DBF_Conversion_Support, 2, 8) ) 
 *-- Soporte txt-2-bin habilitado
 								Error (Textmerge(loLang.C_FILE_NAME_IS_NOT_SUPPORTED_LOC))
@@ -14580,7 +14652,7 @@ Define Class c_conversor_prg_a_dbf As c_conversor_prg_a_bin
 					loLang				= _Screen.o_FoxBin2Prg_Lang
 
 *-- If table CFG exists, use it for DBF-specific configuration. FDBOZZO. 2014/06/15
-					lnFileCount	= toFoxBin2Prg.get_DBF_Configuration( Forceext(.c_InputFile, 'DBF'), @loDBF_CFG, .T. )
+					lnFileCount	= toFoxBin2Prg.get_DBF_Configuration( Forceext(.c_InputFile, 'DBF'), @loDBF_CFG )
 					lcTempDBC	= Forcepath( '_FB2P', Justpath(.c_OutputFile) )
 					
 					ln_DBF_Conversion_Support = Iif(Isnull(loDBF_CFG), toFoxBin2Prg.n_DBF_Conversion_Support, loDBF_CFG.n_DBF_Conversion_Support )
@@ -26619,7 +26691,7 @@ Define Class CL_DBF_TABLE As CL_CUS_BASE
 				lcText		= lcText + loFields.toText(@laFields, @lnFieldCount, @toFoxBin2Prg)
 
 *-- If table CFG exists, use it for DBF-specific configuration. FDBOZZO. 2014/06/15
-				lnFileCount	= toFoxBin2Prg.get_DBF_Configuration( Forceext(tc_InputFile, 'DBF'), @loDBF_CFG, .T. )
+				lnFileCount	= toFoxBin2Prg.get_DBF_Configuration( Forceext(tc_InputFile, 'DBF'), @loDBF_CFG )
 
 				ln_DBF_Conversion_Support = Iif(Isnull(loDBF_CFG), toFoxBin2Prg.n_DBF_Conversion_Support, loDBF_CFG.n_DBF_Conversion_Support )
 
