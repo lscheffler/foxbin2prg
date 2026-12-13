@@ -43,8 +43,6 @@ CD "path_to_FoxBin2Prg"
 DO ReCreate_FoxBin2Prg.prg
 ```   
 **Note: Do not run FoxBin2Prg.prg directly.**   
-**Note:** It is intended that there will be an error around _TESTS_ folder. A file could not be recreated because its per-dbf-configuration _dbf.cfg_ is set this way.
-The message says, FoxBin2Prg is doing this well. The message might no be at optimum, but this is the way the system runs. Feel free to add a besser message.
 
 ## Requirements
 - A copy of MS VFP9 SP1, at least _3504_
@@ -119,4 +117,4 @@ See [Configuration](./FoxBin2Prg_Settings.md) for more information about configu
 This project is part of [VFPX](https://vfpx.github.io/).
 
 ----
-Last changed: _2026/12/11_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
+Last changed: _2026/12/13_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)

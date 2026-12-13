@@ -70,7 +70,6 @@ CD "path_to_FoxBin2Prg"
 DO ReCreate_FoxBin2Prg.prg
 ```   
 **Note: Do not run FoxBin2Prg.prg directly.**   
-The file is in the test suit and is intended to create an error for testing purposes.**   
 1. Do your changes   
 2. On top of _FoxBin2Prg.prg_ there are two version numbers:   
 ```
