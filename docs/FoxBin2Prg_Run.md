@@ -20,7 +20,7 @@ As far as possible these are the original documents. Changes are added where fun
   - [Usage 2](#usage-2)
   - [Usage 3](#usage-3)
 - [Return values](#return-values)
-- [Examples](#Examples)
+- [Examples](#examples)
   - [Using the "EXE" version](#using-the-exe-version)
   - [Using the "PRG" version](#using-the-prg-version)
 - [Explorer SendTo](#explorer-sendto)
@@ -195,4 +195,4 @@ FoxBin2Prg.lnk                <path>\foxbin2prg.exe "INTERACTIVE-SHOWMSG"
 This project is part of [VFPX](https://vfpx.github.io/).   
 
 ----
-Last changed: _2026/12/12_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
+Last changed: _2026/12/13_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)

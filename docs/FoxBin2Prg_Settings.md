@@ -9,8 +9,9 @@ This document shows the use of configuration files and the varius settings on Fo
 - [Configuration file](#configuration-file)
   - [Multi config](#multi-configuration)
     - [Object version](#object-version)
-  - [Example](#example)
+  - [Example](#configexample)
 - [Configuration file per table](#configuration-file-per-table)
+  - [Example](#tableexample)
 - [Syntax and errors](#syntax-and-errors)
 - [Excluding directories](#excluding-directories)
 
@@ -23,7 +24,7 @@ DO FOXBIN2PRG.PRG WITH "-c","template.cfg"    &&==> Generates a template for Fox
 DO FOXBIN2PRG.PRG WITH "-C","config.cfg"      &&==> Generates a config file like FoxBin2Prg.cfg with recent settings of path of second parameter
 ```
 
-An example of a template is given in [Example](#example)
+An example of a template is given in [Example](#configexample)
 See [command line](./FoxBin2Prg_Run.md#usage-2).   
 The config file is used to move local setting to a different comupter or for changes while branching.
  
@@ -169,12 +170,13 @@ If one calls the [Execute](FoxBin2Prg_Object.md#execute) method in the API, one 
 This will have precedence over all configuration read from the file system.
 For the properties of this object, see table [Configuration file](#configuration-file) above.
 
-###  Example
+### <a id="configexample">Example</a>
 This is a template of a configuration file as created with
 ```
 DO FOXBIN2PRG.PRG WITH "-c","template.cfg"    &&==> Generates a template for FoxBin2Prg.cfg config file with newest settings
 ```
 
+<!--START CONFIGEXAMPLE-->
 ```
 *################################################################################################################
 *FOXBIN2PRG.CFG configuration options: (If no values given, these are the DEFAULTS)
@@ -354,6 +356,7 @@ DO FOXBIN2PRG.PRG WITH "-c","template.cfg"    &&==> Generates a template for Fox
 *extension: me2=fkx             && Text file to MEM
 *
 ```
+<!--END CONFIGEXAMPLE-->
 
 ## Configuration file per table
 Those configuration files are valid for a single table only. The idea is to have special settings for single tables.   
@@ -382,6 +385,18 @@ For defaults, see [Configuration file](#configuration-file).
  
 These options can be used in any combination inside a dbf particular cfg file,
 if you create a text file using your dbf filename and adding ".cfg".
+
+### <a id="tableexample">Example</a>
+This is a template for the table config file as created with
+```
+DO FOXBIN2PRG.PRG WITH "-t","template.dbf.cfg"    &&==> Generates a template for <tablename>.dbf.cfg config file with newest settings.
+```
+
+<!--START TABLEEXAMPLE-->
+```
+xx
+```
+<!--END TABLEEXAMPLE-->
 
 #### Syntax for filename.dbf.cfg contents
 ````
@@ -434,4 +449,4 @@ This was set up to ignore the local GoFish_ settings and history folder, the fil
 This project is part of [VFPX](https://vfpx.github.io/).    
 
 ----
-Last changed: _2026/12/12_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
+Last changed: _2026/12/13_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
