@@ -1,5 +1,5 @@
 #DEFINE	DN_FB2PRG_VERSION		1.21
-#DEFINE	DC_FB2PRG_VERSION_REAL	'1.21.07'
+#DEFINE	DC_FB2PRG_VERSION_REAL	'1.21.08'
 
 *---------------------------------------------------------------------------------------------------
 * Module.........: FOXBIN2PRG.PRG - FOR VISUAL FOXPRO 9.0
@@ -357,6 +357,7 @@
 * 11/12/2026	ddTech		v1.21.08	Bug Fix: Fail to convert DBF with certain memo fields #147 (ddTech)
 * 11/12/2026	LScheffler	v1.21.08	Bug Fix: Table config (<table>.dbf.cfg): options silently ignored depending on trailing && comment #146 (ddTech)
 * 12/12/2026	LScheffler	v1.21.07	Enhancement: Better debug options #148 (LScheffler)
+* 13/12/2026	LScheffler	v1.21.07	Enhancement: Some error messages will appear if allowed by debug or not. In special problems with parameters. (LScheffler)
 
 * </HISTORIAL DE CAMBIOS Y NOTAS IMPORTANTES>
 *
@@ -4033,12 +4034,15 @@ Define Class c_foxbin2prg As Session
 
 					Do Case
 						Case lnVFPVersion = 900 And Int( Val( Substr( Version(4), Rat('.', Version(4)) + 1 ) ) ) < 3504
+							This.l_ShowErrors = .T. &&Force messagebox
 							Error loLang.C_INCORRECT_VFP9_VERSION__MISSING_SP1_LOC
 
 						Case lnVFPVersion < 900
+							This.l_ShowErrors = .T. &&Force messagebox
 							Error loLang.C_INCORRECT_VFP9_VERSION__MISSING_SP1_LOC
 
 						Case '\' $ tcType
+							This.l_ShowErrors = .T. &&Force messagebox
 							Error loLang.C_INVALID_PARAMETER_LOC + ':' + CR_LF ;
 								+ 'tcType = "' + tcType + '"' + CR_LF ;
 								+ CR_LF ;
@@ -4090,6 +4094,7 @@ Define Class c_foxbin2prg As Session
 * Validar el objeto
 						loCFG	= tcCFG_File
 						If Not (loCFG.Class == Proper('CL_CFG'))
+							This.l_ShowErrors = .T. &&Force messagebox
 							Error 'CFG object: Invalid class. Please, generate it with get_DirSettings()'
 						Endif
 
@@ -4645,7 +4650,7 @@ Define Class c_foxbin2prg As Session
 										AND lcInputFile_Type == C_FILETYPE_FILE ;
 										AND ( '*' $ Justext( tc_InputFile ) Or '?' $ Justext( tc_InputFile ) )
 
-									If .l_ShowErrors
+									If !.l_ShowErrors
 *MESSAGEBOX( 'No se admiten extensiones * o ? porque es peligroso (se pueden pisar binarios con archivo xx2 vacíos).', 0+48+4096, 'FOXBIN2PRG: ERROR!!', 60000 )
 										Messagebox( loLang.C_ASTERISK_EXT_NOT_ALLOWED_LOC, 0+48+4096, 'FoxBin2Prg ' + This.c_FB2PRG_EXE_Version + ': ' + loLang.C_FOXBIN2PRG_ERROR_CAPTION_LOC, 60000 )
 										Exit
@@ -4736,6 +4741,7 @@ Define Class c_foxbin2prg As Session
 
 											Case Empty( Justext( Evl(tc_InputFile,'') ) )
 *-- NO SE INDICÓ NINGUNA EXTENSIÓN
+												This.l_ShowErrors = .T. &&Force messagebox
 												Error loLang.C_INVALID_PARAMETER_LOC + ': cInputFile = "' + tc_InputFile + '"'
 
 											Otherwise
@@ -31933,6 +31939,10 @@ Define Class CL_LANG As Custom
 						<<>>Version: <<_Screen.c_FB2PRG_EXE_Version>>
 						<<>>****************************************************************************************************************
 						<<>>
+						<<>> Note, the inline description might be of an older version.
+						<<>> Please check https://github.com/fdbozzo/foxbin2prg/blob/master/docs/FoxBin2Prg_Settings.md#configuration-file
+						<<>> for recent settings.
+						<<>>
 						<<>> Note, configuration files will follow an inheritance.
 					    <<>> 1.  Default values
 					    <<>> 2., optional FOXBIN2PRG.CFG in folder of FOXBIN2PRG.EXE
@@ -32111,6 +32121,11 @@ Define Class CL_LANG As Custom
 							ENDTEXT
 							TEXT TO .C_FOXBIN2PRG_SYNTAX_INFO_EXAMPLE_LOC_tab_cfg TEXTMERGE NOSHOW FLAGS 1 PRETEXT 1+2
 						<<>>################################################################################################################
+						<<>>
+						<<>> Note, the inline description might be of an older version.
+						<<>> Please check https://github.com/fdbozzo/foxbin2prg/blob/master/docs/FoxBin2Prg_Settings.md#configuration-file
+						<<>> for recent settings.
+						<<>>
 						<<>>-- Individual DBF configuration file (syntax: filename.dbf.cfg) Defaults see FoxBin2prg.cfg
 						<<>>Version: <<_Screen.c_FB2PRG_EXE_Version>>
 						<<>>****************************************************************************************************************
@@ -32297,6 +32312,10 @@ Define Class CL_LANG As Custom
 						<<>>Version: <<_Screen.c_FB2PRG_EXE_Version>>
 						<<>>****************************************************************************************************************
 						<<>>
+						<<>> Note, the inline description might be of an older version.
+						<<>> Please check https://github.com/fdbozzo/foxbin2prg/blob/master/docs/FoxBin2Prg_Settings.md#configuration-file
+						<<>> for recent settings.
+						<<>>
 						<<>> Note, configuration files will follow an inheritance.
 					    <<>> 1.  Default values
 					    <<>> 2., optional FOXBIN2PRG.CFG in folder of FOXBIN2PRG.EXE
@@ -32475,6 +32494,11 @@ Define Class CL_LANG As Custom
 							ENDTEXT
 							TEXT TO .C_FOXBIN2PRG_SYNTAX_INFO_EXAMPLE_LOC_tab_cfg TEXTMERGE NOSHOW FLAGS 1 PRETEXT 1+2
 						<<>>################################################################################################################
+						<<>>
+						<<>> Note, the inline description might be of an older version.
+						<<>> Please check https://github.com/fdbozzo/foxbin2prg/blob/master/docs/FoxBin2Prg_Settings.md#configuration-file
+						<<>> for recent settings.
+						<<>>
 						<<>>-- Archivo de configuración individual para DBF (sintaxis: archivo.dbf.cfg) Defaults see FoxBin2prg.cfg
 						<<>>Version: <<_Screen.c_FB2PRG_EXE_Version>>
 						<<>>****************************************************************************************************************
@@ -32661,6 +32685,10 @@ Define Class CL_LANG As Custom
 						<<>>Version: <<_Screen.c_FB2PRG_EXE_Version>>
 						<<>>****************************************************************************************************************
 						<<>>
+						<<>> Achtung, die Beschreibung der Optionen kann veraltet sein.
+						<<>> https://github.com/fdbozzo/foxbin2prg/blob/master/docs/FoxBin2Prg_Settings.md#configuration-file
+						<<>> beschreibt die aktuelle Einstellungen.
+						<<>>
 						<<>> Achtung, die Konfigurationsdateien werden vererbt.
 					    <<>> 1.  Defaultwerte
 					    <<>> 2., optional FOXBIN2PRG.CFG im Vereichnis aus dem FOXBIN2PRG.EXE startet
@@ -32740,7 +32768,7 @@ Define Class CL_LANG As Custom
 						<<>>-- Optionen für CLASS und FORM
 						<<>>-- CLASS (, FORM und DBC) Einstellungen (tx2 versteht sich als vc2 oder sc2, VCX kann auch SCX meinen)
 						<<>>-- FORM und DBC Einstellungen nutzen die folgenden Werte, solange nicht anders definiert. Siehe unten.
-						<<>>- Optionen für Datei per Klasse ( 1) (für VCX: vc2, für SCX: sc2)
+						<<>>- Optionen für Datei per Klasse (UseClassPerFile: 1) (für VCX: vc2, für SCX: sc2)
 						<<>>UseClassPerFile: 0             && Bestimmt wie die Klassen einer Bibliothek oder die Objekte eines Formulars behandelt werden
 						<<>>                               && 0 Eine Textdatei pro VCX/SCX
 						<<>>                               && 1 Mehrere Dateien <Dateiname>.KlassenName.vc2
@@ -32855,6 +32883,11 @@ Define Class CL_LANG As Custom
 							ENDTEXT
 							TEXT TO .C_FOXBIN2PRG_SYNTAX_INFO_EXAMPLE_LOC_tab_cfg TEXTMERGE NOSHOW FLAGS 1 PRETEXT 1+2
 						<<>>################################################################################################################
+						<<>>
+						<<>> Achtung, die Beschreibung der Optionen kann veraltet sein.
+						<<>> https://github.com/fdbozzo/foxbin2prg/blob/master/docs/FoxBin2Prg_Settings.md#configuration-file
+						<<>> beschreibt die aktuelle Einstellungen.
+						<<>>
 						<<>>-- Individuelle DBF Konfigurations-Datei (Syntax: <Tabellenname>.dbf.cfg im Verzeichnis der Tabelle) Defaults siehe FoxBin2prg.cfg
 						<<>>Version: <<_Screen.c_FB2PRG_EXE_Version>>
 						<<>>****************************************************************************************************************
@@ -32885,7 +32918,7 @@ Define Class CL_LANG As Custom
 							.C_INCORRECT_VFP9_VERSION__MISSING_SP1_LOC						= "Quell-Kompatibilitäts-Mode Incorrect VFP 9 Version - Fehlende SP1! Erwartet: 3504 oder größer, aktuell:" + Version(4)
 							.C_INHERITING_FROM_LOC											= "Ererbt von"
 							.C_INTERACTIVE_DIRECTORY_SELECTION_LOC							= "Interaktives Auswählen des Verzeichnises"
-							.C_INVALID_PARAMETER_LOC										= "Ungültige Parameter"
+							.C_INVALID_PARAMETER_LOC										= "Ungültiger Parameter"
 							.C_IS_A_FILE_LOC												= "ist eine DATEI"
 							.C_IS_A_DIRECTORY_LOC											= "ist ein VERZEICHNIS"
 							.C_IS_UNSUPPORTED_LOC											= "wird nicht unterstützt"
@@ -33050,6 +33083,10 @@ Define Class CL_LANG As Custom
 						<<>>FOXBIN2PRG.CFG configuration options: (If no values given, these are the DEFAULTS)
 						<<>>Version: <<_Screen.c_FB2PRG_EXE_Version>>
 						<<>>****************************************************************************************************************
+						<<>>
+						<<>> Note, the inline description might be of an older version.
+						<<>> Please check https://github.com/fdbozzo/foxbin2prg/blob/master/docs/FoxBin2Prg_Settings.md#configuration-file
+						<<>> for recent settings.
 						<<>>
 						<<>> Note, configuration files will follow an inheritance.
 					    <<>> 1.  Default values
@@ -33229,6 +33266,11 @@ Define Class CL_LANG As Custom
 							ENDTEXT
 							TEXT TO .C_FOXBIN2PRG_SYNTAX_INFO_EXAMPLE_LOC_tab_cfg TEXTMERGE NOSHOW FLAGS 1 PRETEXT 1+2
 						<<>>################################################################################################################
+						<<>>
+						<<>> Note, the inline description might be of an older version.
+						<<>> Please check https://github.com/fdbozzo/foxbin2prg/blob/master/docs/FoxBin2Prg_Settings.md#configuration-file
+						<<>> for recent settings.
+						<<>>
 						<<>>-- Individual DBF configuration file (syntax: filename.dbf.cfg) Defaults see FoxBin2prg.cfg
 						<<>>Version: <<_Screen.c_FB2PRG_EXE_Version>>
 						<<>>****************************************************************************************************************
