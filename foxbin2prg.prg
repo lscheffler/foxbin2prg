@@ -885,12 +885,13 @@ Endif &&Atc('-VERNO','-'+tc_InputFile) > 0
 * added option to create config files
 If Atc('-BIN2PRG','-'+tc_InputFile) > 0 Or Atc('-PRG2BIN','-'+tc_InputFile) > 0 ;
 		OR Atc('-BIN2TEXT','-'+tc_InputFile) > 0 Or Atc('-TEXT2BIN','-'+tc_InputFile) > 0 ;
+		Or Atc('-INTERACTIVE','-'+tc_InputFile) > 0;
 		OR Atc('-SHOWMSG','-'+tc_InputFile) > 0;
-		Or Atc('-INTERACTIVE','-'+tc_InputFile) > 0 Or Atc('-?','-'+tc_InputFile) > 0 ;
-		OR Atc('-SIMERR_I0','-'+tc_InputFile) > 0 Or Atc('-SIMERR_I1','-'+tc_InputFile) > 0 ;
-		OR Atc('-SIMERR_O1','-'+tc_InputFile) > 0;
+		Or Atc('-?','-'+tc_InputFile) > 0 ;
 		OR Upper(tc_InputFile)=='-C' Or tc_InputFile=='-t' ;
-		OR Upper(tc_InputFile)=='C' Or tc_InputFile=='t' Then
+		OR Upper(tc_InputFile)=='C' Or tc_InputFile=='t';
+		OR Atc('-SIMERR_I0','-'+tc_InputFile) > 0 Or Atc('-SIMERR_I1','-'+tc_InputFile) > 0 ;
+		OR Atc('-SIMERR_O1','-'+tc_InputFile) > 0 Then
 	pcParamX		= tc_InputFile
 	tc_InputFile	= tcType
 	tcType			= pcParamX
@@ -933,6 +934,10 @@ If Upper(tcType)=='-C' Or tcType=='-t' ;
 	Endcase
 *!*	/Changed by: LScheffler 15.2.2021
 ENDIF &&Upper(tcType)=='-C' Or tcType=='-t' OR Upper(tcType)=='C' Or tcType=='t' 
+
+*only int numbers or empty
+tcDebug = TRANSFORM( tcDebug )
+tcDebug = IIF (LEN(CHRTRAN( tcDebug , '0123456789', '' ) )=0, tcDebug, .F.)
 
 Try
 		loEx	= .Null.
@@ -2539,9 +2544,9 @@ Define Class c_foxbin2prg As Session
 		Try
 				With This As c_foxbin2prg Of 'FOXBIN2PRG.PRG'
 
-					If Inlist( Transform(tcDebug), '0', '1', '2', '3', '4', '5', '6', '7' ) Then
-					 .writeLog( C_TAB + ' > Parameter tcDebug: ' + tcDebug +;
-					  IIF(ISNULL(This.n_DebugP), "", ", will be ignored, second use of parameter. Using: " + TRANSFORM(This.n_DebugP) )+CR_LF )
+*Note, range must be set for option Debug: down in this method as well
+*					If Inlist( Transform(tcDebug), '0', '1', '2', '3', '4', '5', '6', '7' ) Then
+					If !EMPTY( tcDebug ) AND Between( VAL( tcDebug ), 0, 7 ) Then
 					 IF ISNULL(This.n_DebugP) THEN
 						This.n_Debug	= Int(Val(tcDebug))
 						This.n_DebugP	= This.n_Debug
@@ -2932,11 +2937,17 @@ Define Class c_foxbin2prg As Session
 											.writeLog( C_TAB + Justfname(lcConfigFile) + ' > BackgroundImage:            File not found:  ' + Transform(lo_CFG.c_BackgroundImage) )
 
 									Endcase
+
+
 								Case lcParameter = 'debug:'
+*Note, range must be set for parameter tcDebug on top of this method as well
+
 *								Case Left( laConfig(m.I), 6 ) == Lower('Debug:')
 *									lcValue	= Alltrim( Substr( laConfig(m.I), 7 ) )
-									If Not Inlist( Transform(tcDebug), '0', '1', '2', '3', '4', '5', '6', '7');
-									 And Inlist( lcValue, '0', '1', '2', '3', '4', '5', '6', '7' ) Then
+*									If Not Inlist( Transform( tcDebug ), '0', '1', '2', '3', '4', '5', '6', '7');
+*									 And Inlist( lcValue, '0', '1', '2', '3', '4', '5', '6', '7' ) Then
+									If ( EMPTY( tcDebug ) OR Not Between( Val( tcDebug ), 0, 7 ) );
+									 And !Empty( lcValue) AND LEN( CHRTRAN( lcValue, '0123456789', '' ) ) = 0 AND  Between( Val( lcValue ), 0, 7 ) Then
 										IF ISNULL(This.n_DebugP) THEN
 										 lo_CFG.n_Debug	= Int(Val(lcValue))
 										ENDIF &&ISNULL(This.n_DebugP) 
