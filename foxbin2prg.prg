@@ -32178,17 +32178,17 @@ Define Class CL_LANG As Custom
 						<<>>-- Text file extensions
 						<<>>extension: tx2=newext          && Specify extensions to use. Default FoxBin2Prg extensions ends in '2' (see at the bottom)
 						<<>>-- Example configuration for SourceSafe compatibility:
-						<<>>extension: pj2=pja             && Text file to PJX
-						<<>>extension: vc2=vca             && Text file to VCX
-						<<>>extension: sc2=sca             && Text file to SCX
-						<<>>extension: fr2=fra             && Text file to FRX
-						<<>>extension: lb2=lba             && Text file to LBX
-						<<>>extension: mn2=mna             && Text file to MNX
-						<<>>extension: db2=dba             && Text file to DBF
-						<<>>extension: dc2=dca             && Text file to DBC
+						<<>>extension: pj2=pj2             && Text file to PJX
+						<<>>extension: vc2=vc2             && Text file to VCX
+						<<>>extension: sc2=sc2             && Text file to SCX
+						<<>>extension: fr2=fr2             && Text file to FRX
+						<<>>extension: lb2=lb2             && Text file to LBX
+						<<>>extension: mn2=mn2             && Text file to MNX
+						<<>>extension: db2=db2             && Text file to DBF
+						<<>>extension: dc2=dc2             && Text file to DBC
 						<<>>-- Additional extensions
-						<<>>extension: fk2=fkx             && Text file to FKY
-						<<>>extension: me2=fkx             && Text file to MEM
+						<<>>extension: fk2=fk2             && Text file to FKY
+						<<>>extension: me2=fk2             && Text file to MEM
 						<<>>
 							ENDTEXT
 							TEXT TO .C_FOXBIN2PRG_SYNTAX_INFO_EXAMPLE_LOC_tab_cfg TEXTMERGE NOSHOW FLAGS 1 PRETEXT 1+2
@@ -32551,17 +32551,17 @@ Define Class CL_LANG As Custom
 						<<>>-- Text file extensions
 						<<>>extension: tx2=newext          && Specify extensions to use. Default FoxBin2Prg extensions ends in '2' (see at the bottom)
 						<<>>-- Example configuration for SourceSafe compatibility:
-						<<>>extension: pj2=pja             && Text file to PJX
-						<<>>extension: vc2=vca             && Text file to VCX
-						<<>>extension: sc2=sca             && Text file to SCX
-						<<>>extension: fr2=fra             && Text file to FRX
-						<<>>extension: lb2=lba             && Text file to LBX
-						<<>>extension: mn2=mna             && Text file to MNX
-						<<>>extension: db2=dba             && Text file to DBF
-						<<>>extension: dc2=dca             && Text file to DBC
+						<<>>extension: pj2=pj2             && Text file to PJX
+						<<>>extension: vc2=vc2             && Text file to VCX
+						<<>>extension: sc2=sc2             && Text file to SCX
+						<<>>extension: fr2=fr2             && Text file to FRX
+						<<>>extension: lb2=lb2             && Text file to LBX
+						<<>>extension: mn2=mn2             && Text file to MNX
+						<<>>extension: db2=db2             && Text file to DBF
+						<<>>extension: dc2=dc2             && Text file to DBC
 						<<>>-- Additional extensions
-						<<>>extension: fk2=fkx             && Text file to FKY
-						<<>>extension: me2=fkx             && Text file to MEM
+						<<>>extension: fk2=fk2             && Text file to FKY
+						<<>>extension: me2=fk2             && Text file to MEM
 						<<>>
 							ENDTEXT
 							TEXT TO .C_FOXBIN2PRG_SYNTAX_INFO_EXAMPLE_LOC_tab_cfg TEXTMERGE NOSHOW FLAGS 1 PRETEXT 1+2
@@ -32940,17 +32940,17 @@ Define Class CL_LANG As Custom
 						<<>>-- Text-Datei Endungen
 						<<>>extension: tx2=newext          && Umdefinition der Dateiendung der Textdateien. Die vordefinierten Endungen enden mit '2' (Beispiel siehe Ende dieser Datei)
 						<<>>-- Beispiel für geänderte Textdatei Endungen, hier für SourceSafe Kompatibiltät:
-						<<>>extension: pj2=pja             && Text Datei für PJX
-						<<>>extension: vc2=vca             && Text Datei für VCX
-						<<>>extension: sc2=sca             && Text Datei für SCX
-						<<>>extension: fr2=fra             && Text Datei für FRX
-						<<>>extension: lb2=lba             && Text Datei für LBX
-						<<>>extension: mn2=mna             && Text Datei für MNX
-						<<>>extension: db2=dba             && Text Datei für DBF
-						<<>>extension: dc2=dca             && Text Datei für DBC
+						<<>>extension: pj2=pj2             && Text Datei für PJX
+						<<>>extension: vc2=vc2             && Text Datei für VCX
+						<<>>extension: sc2=sc2             && Text Datei für SCX
+						<<>>extension: fr2=fr2             && Text Datei für FRX
+						<<>>extension: lb2=lb2             && Text Datei für LBX
+						<<>>extension: mn2=mn2             && Text Datei für MNX
+						<<>>extension: db2=db2             && Text Datei für DBF
+						<<>>extension: dc2=dc2             && Text Datei für DBC
 						<<>>-- Zusätzliche Endungen
-						<<>>extension: fk2=fkx             && Text Datei für FKY
-						<<>>extension: me2=fkx             && Text Datei für MEM
+						<<>>extension: fk2=fk2             && Text Datei für FKY
+						<<>>extension: me2=fk2             && Text Datei für MEM
 						<<>>
 							ENDTEXT
 							TEXT TO .C_FOXBIN2PRG_SYNTAX_INFO_EXAMPLE_LOC_tab_cfg TEXTMERGE NOSHOW FLAGS 1 PRETEXT 1+2
@@ -33323,17 +33323,17 @@ Define Class CL_LANG As Custom
 						<<>>-- Text file extensions
 						<<>>extension: tx2=newext          && Specify extensions to use. Default FoxBin2Prg extensions ends in '2' (see at the bottom)
 						<<>>-- Example configuration for SourceSafe compatibility:
-						<<>>extension: pj2=pja             && Text file to PJX
-						<<>>extension: vc2=vca             && Text file to VCX
-						<<>>extension: sc2=sca             && Text file to SCX
-						<<>>extension: fr2=fra             && Text file to FRX
-						<<>>extension: lb2=lba             && Text file to LBX
-						<<>>extension: mn2=mna             && Text file to MNX
-						<<>>extension: db2=dba             && Text file to DBF
-						<<>>extension: dc2=dca             && Text file to DBC
+						<<>>extension: pj2=pj2             && Text file to PJX
+						<<>>extension: vc2=vc2             && Text file to VCX
+						<<>>extension: sc2=sc2             && Text file to SCX
+						<<>>extension: fr2=fr2             && Text file to FRX
+						<<>>extension: lb2=lb2             && Text file to LBX
+						<<>>extension: mn2=mn2             && Text file to MNX
+						<<>>extension: db2=db2             && Text file to DBF
+						<<>>extension: dc2=dc2             && Text file to DBC
 						<<>>-- Additional extensions
-						<<>>extension: fk2=fkx             && Text file to FKY
-						<<>>extension: me2=fkx             && Text file to MEM
+						<<>>extension: fk2=fk2             && Text file to FKY
+						<<>>extension: me2=fk2             && Text file to MEM
 						<<>>
 							ENDTEXT
 							TEXT TO .C_FOXBIN2PRG_SYNTAX_INFO_EXAMPLE_LOC_tab_cfg TEXTMERGE NOSHOW FLAGS 1 PRETEXT 1+2
