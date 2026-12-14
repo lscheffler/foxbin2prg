@@ -935,9 +935,6 @@ If Upper(tcType)=='-C' Or tcType=='-t' ;
 *!*	/Changed by: LScheffler 15.2.2021
 ENDIF &&Upper(tcType)=='-C' Or tcType=='-t' OR Upper(tcType)=='C' Or tcType=='t' 
 
-*only int numbers or empty
-tcDebug = TRANSFORM( tcDebug )
-tcDebug = IIF (LEN(CHRTRAN( tcDebug , '0123456789', '' ) )=0, tcDebug, .F.)
 
 Try
 		loEx	= .Null.
@@ -2544,12 +2541,13 @@ Define Class c_foxbin2prg As Session
 		Try
 				With This As c_foxbin2prg Of 'FOXBIN2PRG.PRG'
 
-*Note, range must be set for option Debug: down in this method as well
-*					If Inlist( Transform(tcDebug), '0', '1', '2', '3', '4', '5', '6', '7' ) Then
-					If !EMPTY( tcDebug ) AND Between( VAL( tcDebug ), 0, 7 ) Then
+					If !EMPTY( tcDebug ) Then
 					 IF ISNULL(This.n_DebugP) THEN
 						This.n_Debug	= Int(Val(tcDebug))
 						This.n_DebugP	= This.n_Debug
+
+					 .writeLog( C_TAB + '> Any option "Debug:" will be ignored, use of parameter tcDebug, value ' + TRANSFORM(This.n_DebugP)+CR_LF )
+
 					 ENDIF &&ISNULL(This.n_DebugP) 
 					Endif
 
@@ -2940,13 +2938,8 @@ Define Class c_foxbin2prg As Session
 
 
 								Case lcParameter = 'debug:'
-*Note, range must be set for parameter tcDebug on top of this method as well
-
-*								Case Left( laConfig(m.I), 6 ) == Lower('Debug:')
-*									lcValue	= Alltrim( Substr( laConfig(m.I), 7 ) )
-*									If Not Inlist( Transform( tcDebug ), '0', '1', '2', '3', '4', '5', '6', '7');
-*									 And Inlist( lcValue, '0', '1', '2', '3', '4', '5', '6', '7' ) Then
-									If ( EMPTY( tcDebug ) OR Not Between( Val( tcDebug ), 0, 7 ) );
+*Note, range must be set for parameter tcDebug in execute as well
+									If EMPTY( tcDebug );
 									 And !Empty( lcValue) AND LEN( CHRTRAN( lcValue, '0123456789', '' ) ) = 0 AND  Between( Val( lcValue ), 0, 7 ) Then
 										IF ISNULL(This.n_DebugP) THEN
 										 lo_CFG.n_Debug	= Int(Val(lcValue))
@@ -4079,7 +4072,7 @@ Define Class c_foxbin2prg As Session
 		Try
 				Local I, lcPath, lnCodError, lcFileSpec, lcFile, laFiles(1,5), laDirInfo(1,5), lcInputFile_Type, lc_OldSetNotify ;
 					, lnFileCount, lcErrorInfo, lcErrorFile, lnPCount, laParams(1), lnConversionOption, lnErrorIcon, llError ;
-					, lcOldSetEscape, lcOldOnEscape, llEscKeyRestored, lcType ;
+					, lcOldSetEscape, lcOldOnEscape, llEscKeyRestored, lcType,lcDebug ;
 					, loEx As Exception ;
 					, loCFG As CL_CFG Of 'FOXBIN2PRG.PRG' ;
 					, loFSO As Scripting.FileSystemObject ;
@@ -4221,6 +4214,12 @@ Define Class c_foxbin2prg As Session
 						Endif
 					Endif
 
+*only int numbers or empty, only in range
+					lcDebug = tcDebug
+					tcDebug = TRANSFORM( tcDebug )
+*Note, range must be set for option Debug: down in method evaluateconfiguration as well
+					tcDebug = ICASE (LEN(CHRTRAN( tcDebug , '0123456789', '' ) )>0, .F., Not Between( VAL( tcDebug ), 0, 7 ), .F., tcDebug)
+					 
 					tcRecompile		= Evl(tcRecompile,'1')
 					.c_Recompile	= tcRecompile
 
@@ -4233,14 +4232,20 @@ Define Class c_foxbin2prg As Session
 						.writeLog( C_TAB + 'tcType:                       ' + Transform( Evl(lcType, '(empty)' ) ) )
 						.writeLog( C_TAB + 'tc_OutputFile:                ' + Transform( Evl(tc_InputFile, '(empty)  -> Will use Default [' + .c_InputFile + ']' ) ) )
 						.writeLog( C_TAB + 'tcCFG_File                    ' + Transform( Evl(tcCFG_File, '(empty)' ) ) )
-						.writeLog( C_TAB + 'tcDebug:                      ' + Transform( Evl(tcDebug, '(empty)  -> Will use Default [' + Transform(.n_Debug) + ']' ) ) )
+						.writeLog( C_TAB + 'tcDebug:                      ' + Transform( Icase(;
+							Empty(lcDebug),  '(empty)  -> Will use Default [' + Transform(.n_Debug) + ']',;
+							Empty(tcDebug),  Transform( lcDebug ) + ', invalid parameter  -> Will use Default [' + Transform(.n_Debug) + ']',;
+							tcDebug) ) )
 					ELSE  &&Upper(tcType)=='-C' Or tcType=='-t' OR Upper(tcType)=='C' Or tcType=='t'
 						.writeLog( C_TAB + 'tc_InputFile:                 ' + Transform( Evl(tc_InputFile, '(empty)  -> Will use Default [' + .c_InputFile + ']' ) ) )
 						.writeLog( C_TAB + 'tcType:                       ' + Transform( Evl(lcType, '(empty)' ) ) )
 						.writeLog( C_TAB + 'tcTextName:                   ' + Transform( Evl(tcTextName, '(empty)' ) ) )
 						.writeLog( C_TAB + 'tlGenText:                    ' + Transform( Evl(tlGenText, '(empty)' ) ) )
 						.writeLog( C_TAB + 'tcDontShowErrors:             ' + Transform( Evl(tcDontShowErrors, '(empty)  -> Will use Default [' + Transform(.l_ShowErrors) + ']' ) ) )
-						.writeLog( C_TAB + 'tcDebug:                      ' + Transform( Evl(tcDebug, '(empty)  -> Will use Default [' + Transform(.n_Debug) + ']' ) ) )
+						.writeLog( C_TAB + 'tcDebug:                      ' + Transform( Icase(;
+							Empty(lcDebug),  '(empty)  -> Will use Default [' + Transform(.n_Debug) + ']',;
+							Empty(tcDebug),  Transform( lcDebug ) + ', invalid parameter  -> Will use Default [' + Transform(.n_Debug) + ']',;
+							tcDebug) ) )
 						.writeLog( C_TAB + 'tcDontShowProgress:           ' + Transform( Evl(tcDontShowProgress, '(empty)  -> Will use Default [' + Transform(.n_ShowProgressbar) + ']' ) ) )
 						.writeLog( C_TAB + 'tlRelanzarError:              ' + Transform( Evl(tlRelanzarError, '(empty)' ) ) )
 						.writeLog( C_TAB + 'tcOriginalFileName:           ' + Transform( Evl(tcOriginalFileName, '(empty)  -> Will use Default [' + .c_OriginalFileName + ']' ) ) )
