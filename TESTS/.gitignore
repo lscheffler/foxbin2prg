@@ -1,0 +1,5 @@
+#exclude whole structure, in case somebody unzip it.
+*.*
+!TESTS.zip
+!.gitignore
+!/README.md

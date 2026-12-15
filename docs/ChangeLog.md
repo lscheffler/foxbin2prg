@@ -38,7 +38,7 @@ _**Note:** you can click on the version number for downloading this version from
 | | LScheffler | | **Bug Fix**: Table config (\<table\>.dbf.cfg): options silently ignored depending on trailing && comment #146 (ddTech) |
 | 2026/12/12 | | | **Enhancement**: Better debug options #148 (LScheffler). See [Settings](FoxBin2Prg_Settings.md) and [Debug](FoxBin2Prg_Internals.md#debug) for more information. |
 | 2026/12/13 | | | **Enhancement**: Some error messages will appear if allowed by debug or not. In special problems with parameters. (LScheffler) |
-| 2026/12/13 | | | **Enhancement**: the TESTS folder is removed. If there is a need, it is contained in TEST.zip file. (LScheffler) |
+| 2026/12/13 | | | **Enhancement**: the TESTS folder now empty. If there is a need, the files are contained in TESTS\TEST.zip file. (LScheffler) |
 | 2026/11/13 | LScheffler | [v1.21.07](https://github.com/fdbozzo/foxbin2prg/releases/tag/v1.21.07) | **Enhancement**: New modern icon.<br/>https://github.com/fdbozzo/foxbin2prg/pull/138 (ToniKoehler) |
 | | | | **Bug Fix**: Losing PROTECTED and HIDDEN attribute on empty custom methods.<br/> https://github.com/fdbozzo/foxbin2prg/pull/137 (ToniKoehler)<br/>**Note:** This might rewrite text files of otherwise untouched classes. |
 | 2026/10/24 | LScheffler | [v1.21.06](https://github.com/fdbozzo/foxbin2prg/releases/tag/v1.21.06) | **Bug Fix**: Leftover Debugmessage  #133 (ToniKoehler) |
@@ -487,4 +487,4 @@ _**Note:** you can click on the version number for downloading this version from
 This project is part of [VFPX](https://vfpx.github.io/).   
 
 ----
-Last changed: _2026/12/13_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
+Last changed: _2026/12/15_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
