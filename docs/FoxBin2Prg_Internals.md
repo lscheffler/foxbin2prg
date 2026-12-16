@@ -583,7 +583,7 @@ The log file name and location depends on the input file name and the problem. T
   - The same files will be stored to the current directory of VFP. This might be confusing, but remeber, the parameters are not read yet.
 - Parameters are processed:
   - Error files will be stored into the folder (and subfolders) given by the parameter as \<filename\>.err for any file with an error. 
-  - The parameter [cInputFile](FoxBin2Prg_Run.md#cinputfile) (note that the parameters _cInputFile_ and _cType_ might be swaped) is a directory:
+  - The parameter [cInputFile](FoxBin2Prg_Run.md#cinputfile) is a directory:
     - Log file will be stored into the folder given by the parameter as \<cType\>.log where cType is the type FoxBin2Prg is called with. 
   - The parameter _cInputFile_ is a file:
     - Log file will be stored into the folder given by the parameter as \<filename\>.log. 
@@ -673,4 +673,4 @@ See [FoxBin2Prg and use with git](./FoxBin2Prg_git.md)
 This project is part of [VFPX](https://vfpx.github.io/).    
 
 ----
-Last changed: _2026/12/15_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
+Last changed: _2026/12/16_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)

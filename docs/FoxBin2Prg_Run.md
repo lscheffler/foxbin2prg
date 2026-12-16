@@ -65,7 +65,10 @@ or via _RUN_ or more sophisticated ways.
 Remember that using the prg style, parameters must be wrapped in string delimiters.  
 
 #### Note
-Do to the compatibility with VSS the usage of _cInputFile_ and _cType_ is odd.
+Do to the compatibility with VSS and command line use like SendTo, the usage of _cInputFile_ and _cType_ is odd.
+The parameters _cInputFile_ and _cType could be swapped.
+If swaped, there will be an test for valid values of cType.
+Not all values are allowed, in special not processing project containers "*" and "*-".
 
 #### Important note
 When you process a directory, it is used as the base for the compilation of _Binaries_,
@@ -83,7 +86,7 @@ just select and process each one independently, in parallel if you like, but in 
 | <a id="cinputfile">cInputFile</a> | ? / interactive | Call interactive list of parameters |
 | | fullpath | Full name of the file to convert or directory name to process <br/>without any other parameter given, the extension (and the config) defines the operation |
 | | _FileName::ClassName_ | If option UseClassPerFile is 1 or 2, a class-file will be extracted from the lib |
-| cType | _empty_ | Fileextension of _cInputFile_ defines operation |
+| cType | _empty_ | File extension of _cInputFile_ defines operation.<br/>Note: If cInputFile is a PJX or it's text version, _only the **project container** will be processed_. To process the **files contained** use "*" or "*-". |
 | | BIN2PRG | _cInputFile_ is processed for generating a _Text_ representation. |
 | | PRG2BIN | _cInputFile_ is processed for generating the _Binary_ file(s). |
 | | INTERACTIVE | A confirmation dialog will be shown when processing a directory asking what to convert. <br/> This option overrides the _BIN2PRG_ and _PRG2BIN_ parameters. <br/> Can be used with or without _PRG2BIN_ or _BIN2PRG_ |
@@ -113,6 +116,9 @@ On any combination of (_BIN2PRG_, _PRG2BIN_, _INTERACTIVE_, _SHOWMSG_) separated
 This is useful when used as EXE dealing with Windows shortcuts,
 on which fixed parameters must be in the shortcut.   
 The filename is an external variable parameter received when SendingTo FoxBin2Prg with right-click on File Manager.
+**Note:**
+- If the syntax is like `FoxBin2Prg cType cInputfile`, there is a check for valid cType.
+- Processing of project container in both ways is not supported in this syntax.
 
 ### Usage 2
 `FoxBin2Prg.EXE c|C|t [OutFileName [ cCFG_File[ cDebug]]]`   
@@ -195,4 +201,4 @@ FoxBin2Prg.lnk                <path>\foxbin2prg.exe "INTERACTIVE-SHOWMSG"
 This project is part of [VFPX](https://vfpx.github.io/).   
 
 ----
-Last changed: _2026/12/13_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
+Last changed: _2026/12/16_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)

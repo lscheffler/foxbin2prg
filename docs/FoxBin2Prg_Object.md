@@ -51,7 +51,7 @@ Using an object as oCFG (instead of cCFG_File) will overwrite all configuration 
 | ----- | ----- | ----- |
 | cInputFile | fullpath | Full name of the file to convert or directory name to process <br/> without any other parameter given, the extension (and the config) defines the operation|
 | | _FileName::ClassName_ | If option UseClassPerFile is 1 or 2, a class-file will be extracted from the lib |
-| cType | empty | Fileextension of _cInputFile_ defines operation |
+| cType | empty | File extension of _cInputFile_ defines operation.<br/>Note: If cInputFile is a PJX or it's text version, _only the **project container** will be processed_. To process the **files contained** use "*" or "*-". |
 | | BIN2PRG | _cInputFile_ is processed for generating a _Text_ representation. |
 | | PRG2BIN | _cInputFile_ is processed for generating the _Binary_ file(s). |
 | | INTERACTIVE | A confirmation dialog will be shown when processing a directory asking what to convert. <br/> This option overrides the _BIN2PRG_ and _PRG2BIN_ parameters. <br/> Can be used with or without _PRG2BIN_ or _BIN2PRG_ |
@@ -95,7 +95,6 @@ The _BIN2PRG, PRG2BIN, INTERACTIVE, SHOWMSG_ cTypes might be mixed freely like:
 `BIN2PRG-INTERACTIVE-SHOWMSG`
 
 #### Note
-- The swap of _cInputFile_ and _cType_ is not possible here.
 - If cType is -cCt, then only the first both parameters are allowed.
 - Setting _cInputFile_ and _cType_ appropriate, info screen and generation of configuration templates is possible too. See [command line](./FoxBin2Prg_Run.md#usage_1)
 - While possibe, the SCCAPI (SCCTEXT.PRG) compatibility mode is more an idea of the [command line](./FoxBin2Prg_Run.md).
@@ -108,4 +107,4 @@ Return value is 0=OK, 1=Error.
 This project is part of [VFPX](https://vfpx.github.io/).   
 
 ----
-Last changed: _2026/12/12_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
+Last changed: _2026/12/16_ ![Picture](./pictures/vfpxpoweredby_alternative.gif)
