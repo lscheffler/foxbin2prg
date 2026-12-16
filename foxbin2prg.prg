@@ -1142,7 +1142,7 @@ Define Class c_foxbin2prg As Session
 *!*			+ [<memberdata name="l_formperfilecheck" display="l_FormPerFileCheck"/>] ;
 
 	Dimension a_ProcessedFiles(1, 6)
-	Protected n_CFG_Actual, l_Main_CFG_Loaded, o_Configuration, l_CFG_CachedAccess
+	Protected n_CFG_Actual, n_CFG_Main, l_Main_CFG_Loaded, o_Configuration, l_CFG_CachedAccess
 *--
 	n_FB2PRG_Version				= DN_FB2PRG_VERSION
 	c_FB2PRG_Version_Real			= DC_FB2PRG_VERSION_REAL
@@ -2521,8 +2521,12 @@ Define Class c_foxbin2prg As Session
 * tcCFG_File				(v? IN    ) Config file. If a config file is set, the normal chain of inheritance is reset and this file is read atop of the defaults
 *										Normal inheritance may or may not run, see setting InhibitInheritance
 *--------------------------------------------------------------------------------------------------------------
-		Lparameters tcDontShowProgress, tcDontShowErrors, tcNoTimestamps, tcDebug, tcRecompile, tcExtraBackupLevels ;
-			, tcClearUniqueID, tcOptimizeByFilestamp, tc_InputFile, tcInputFile_Type, toParentCFG, tl_ForceLog, tcCFG_File
+		Lparameters;
+			tcDontShowProgress, tcDontShowErrors, tcNoTimestamps;
+			, tcDebug, tcRecompile, tcExtraBackupLevels ;
+			, tcClearUniqueID, tcOptimizeByFilestamp;
+			, tc_InputFile, tcInputFile_Type;
+			, toParentCFG, tl_ForceLog, tcCFG_File
 
 		#If .F.
 			Local toParentCFG As CL_CFG Of 'FOXBIN2PRG.PRG'
@@ -2556,7 +2560,7 @@ Define Class c_foxbin2prg As Session
 					tcRecompile			= Evl(tcRecompile, .c_Recompile)
 					lo_Configuration	= .o_Configuration
 
-*!*	LScheffler 30.08.2023, is a config file given by programm parameter
+ *!*	LScheffler 30.08.2023, is a config file given by programm parameter
 					IF VARTYPE(tcCFG_File)='C' AND !EMPTY(tcCFG_File) THEN
 					 IF EMPTY(lo_Configuration.GetKey(tcCFG_File)) THEN
 
@@ -2660,16 +2664,16 @@ Define Class c_foxbin2prg As Session
 					  Exit
 *!*						 CASE INLIST(.n_InhibitInheritance,1,2)
 *!*	*not a config file in FoxBinPrg's own folder
-					 CASE INLIST(.n_InhibitInheritance,1,2) AND lc_InputPath=.c_SingleConfig_Folder
+					 CASE INLIST(.n_InhibitInheritance,1,2) AND .c_SingleConfig_Folder $ lc_InputPath
 *just in the directory or subdirectory of the config file set by the parameter
-					 CASE .n_InhibitInheritance=1 AND .c_SingleConfig_Folder=lc_InputPath
+					 CASE .n_InhibitInheritance=1 AND lc_InputPath $ .c_SingleConfig_Folder
 *just above the config file set by the parameter
 					 Otherwise
 					  Exit
 					ENDCASE
 
 
-					If .l_Main_CFG_Loaded And Not Empty(tc_InputFile) And Not tcInputFile_Type == C_FILETYPE_QUERYSUPPORT Then
+ 					If .l_Main_CFG_Loaded And Not Empty(tc_InputFile) And Not tcInputFile_Type == C_FILETYPE_QUERYSUPPORT Then
 						If .n_CFG_EvaluateFromParam = 1
 * Si se indicó por parámetro (modo objeto), usarlo como Maestro
 * Se saltea solo esta evaluación, y luego se usa la variable para determinar el Nº de CFG a usar.
@@ -3562,8 +3566,8 @@ Define Class c_foxbin2prg As Session
 				This.l_SingleConfig        = NVL(llSetSingleConfig,This.l_SingleConfig)
 *!*	LScheffler 31.08.2023 more sophisticated control of inheritance for para file
 
-				IF llSetSingleConfig THEN
-					 This.c_SingleConfig_Folder   = UPPER(JUSTPATH(tcCFG_File))
+ 				IF llSetSingleConfig THEN
+					 This.c_SingleConfig_Folder   = UPPER( lc_InputPath )
 					 This.c_Foxbin2prg_ConfigFile = lc_Foxbin2prg_ConfigFile
 					 DO CASE
 					  CASE This.n_InhibitInheritance=0
@@ -3578,10 +3582,12 @@ Define Class c_foxbin2prg As Session
 
 					IF This.n_InhibitInheritance=0 THEN
 						This.evaluateConfiguration( '', '', '', '', '', '', '', '', This.c_Foxbin2prg_ConfigFile, C_FILETYPE_FILE, lo_CFG)
+
 *In case we run FoxBin2Prg against FoxBin2Prg folder. do not reread
 						This.n_InhibitInheritance = 1 
-						
-					ENDIF &&This.n_InhibitInheritance=0
+					Endif &&This.n_InhibitInheritance=0
+ 
+					.n_CFG_Main	= .n_CFG_Actual
 				ENDIF &&llSetSingleConfig 
 
 				Store .Null. To lo_Configuration, lo_CFG, loEx
@@ -4063,8 +4069,11 @@ Define Class c_foxbin2prg As Session
 * tcCFG_File				(v? IN    ) Config file. If a config file is set, the normal chain of inheritance is reset and this file is read atop of the defaults
 *										Normal inheritance may or may not run, see setting InhibitInheritance
 *--------------------------------------------------------------------------------------------------------------
-		Lparameters tc_InputFile, tcType, tcTextName, tlGenText, tcDontShowErrors, tcDebug, tcDontShowProgress ;
-			, toModulo, toEx As Exception, tlRelanzarError, tcOriginalFileName, tcRecompile, tcNoTimestamps ;
+		Lparameters;
+			tc_InputFile, tcType, tcTextName, tlGenText;
+			, tcDontShowErrors, tcDebug, tcDontShowProgress ;
+			, toModulo, toEx As Exception, tlRelanzarError;
+			, tcOriginalFileName, tcRecompile, tcNoTimestamps ;
 			, tcBackupLevels, tcClearUniqueID, tcOptimizeByFilestamp, tcCFG_File
 
 		Try
@@ -6039,22 +6048,40 @@ Define Class c_foxbin2prg As Session
 *---------------------------------------------------------------------------------------------------
 		Lparameters tcDir, tcDebug, tcCFG_File
 
-		If Not Empty(tcDir)
-			This.evaluateConfiguration( '', '', '', tcDebug, '', '', '', '', tcDir, 'D', , , tcCFG_File )
+		Local;
+			lvCFG
+		
+*!*	SF 16.12.2026
+SET STEP ON
+ 		If Not Empty( tcDir )
+			tcDir = Fullpath( Justfname( This.c_Foxbin2prg_ConfigFile ), Addbs(Upper( tcDir ) ) )
+
+			lvCFG = This.o_Configuration.GetKey( tcDir )
+			IF EMPTY( lvCFG ) THEN
+				This.evaluateConfiguration( '', '', '', tcDebug, '', '', '', '', tcDir, 'D', , , tcCFG_File )
+				lvCFG = This.o_Configuration.GetKey( tcDir )
+				IF EMPTY( lvCFG ) AND !EMPTY( this.n_CFG_Main ) THEN
+					lvCFG = this.n_CFG_Main
+				ENDIF &&EMPTY( lvCFG ) AND !EMPTY( this.n_CFG_Main ) 
+			Else &&EMPTY( lvCFG ) 
+				lvCFG = This.o_Configuration.Item( lvCFG )
+			Endif &&EMPTY( lvCFG ) 
 		Endif
 
-		If This.n_CFG_Actual = 0 Then
-			loCFG = .Null.
-		Else
-			loCFG = This.o_Configuration(This.n_CFG_Actual)
+		IF !VARTYPE( lvCFG ) = 'O' AND EMPTY( lvCFG ) THEN
+			If This.n_CFG_Actual = 0 Then
+				lvCFG = .Null.
+			Else
+				lvCFG = This.o_Configuration.Item( This.n_CFG_Actual )
+			Endif
+		Endif &&EMPTY(lvCFG) 
+
+		If Isnull( lvCFG ) Then
+			lvCFG	= Createobject( 'CL_CFG' )
+			lvCFG.CopyFrom( This )
 		Endif
 
-		If Isnull(loCFG) Then
-			loCFG	= Createobject('CL_CFG')
-			loCFG.CopyFrom(This)
-		Endif
-
-		Return loCFG
+		Return lvCFG
 	Endproc
 
 
