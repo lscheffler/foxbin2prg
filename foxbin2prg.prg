@@ -32053,7 +32053,7 @@ Define Class CL_LANG As Custom
 						<<>>                               && Note: There is no inheritance for this setting. First occurance wins. 
 						<<>>ExtraBackupLevels: 1           && By default 1 BAK is created. With this you can make more .N.BAK, or none
 						<<>>                               && Note: There is no inheritance for this setting. First occurance wins. 
-						<<>>Debug: 0                       && Debug configuration. This is a bitwise options, the bits might be combined.
+						<<>>Debug: 0                       && Debug configuration. This is a bitwise option, the bits might be combined.
 						<<>>                               && Bit 0=Activate individual log <file>.Log
 						<<>>                               && Bit 1=Activate individual err <file>.err
 						<<>>                               && Bit 2=If run from IDE, stop on error, even on intended ones (e.g file not procesed by config)
@@ -32426,7 +32426,7 @@ Define Class CL_LANG As Custom
 						<<>>                               && Note: There is no inheritance for this setting. First occurance wins. 
 						<<>>ExtraBackupLevels: 1           && By default 1 BAK is created. With this you can make more .N.BAK, or none
 						<<>>                               && Note: There is no inheritance for this setting. First occurance wins. 
-						<<>>Debug: 0                       && Debug configuration. This is a bitwise options, the bits might be combined.
+						<<>>Debug: 0                       && Debug configuration. This is a bitwise option, the bits might be combined.
 						<<>>                               && Bit 0=Activate individual log <file>.Log
 						<<>>                               && Bit 1=Activate individual err <file>.err
 						<<>>                               && Bit 2=If run from IDE, stop on error, even on intended ones (e.g file not procesed by config)
@@ -33198,7 +33198,7 @@ Define Class CL_LANG As Custom
 						<<>>                               && Note: There is no inheritance for this setting. First occurance wins. 
 						<<>>ExtraBackupLevels: 1           && By default 1 BAK is created. With this you can make more .N.BAK, or none
 						<<>>                               && Note: There is no inheritance for this setting. First occurance wins. 
-						<<>>Debug: 0                       && Debug configuration. This is a bitwise options, the bits might be combined.
+						<<>>Debug: 0                       && Debug configuration. This is a bitwise option, the bits might be combined.
 						<<>>                               && Bit 0=Activate individual log <file>.Log
 						<<>>                               && Bit 1=Activate individual err <file>.err
 						<<>>                               && Bit 2=If run from IDE, stop on error, even on intended ones (e.g file not procesed by config)
