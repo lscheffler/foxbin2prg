@@ -6051,8 +6051,6 @@ Define Class c_foxbin2prg As Session
 		Local;
 			lvCFG
 		
-*!*	SF 16.12.2026
-SET STEP ON
  		If Not Empty( tcDir )
 			tcDir = Fullpath( Justfname( This.c_Foxbin2prg_ConfigFile ), Addbs(Upper( tcDir ) ) )
 
