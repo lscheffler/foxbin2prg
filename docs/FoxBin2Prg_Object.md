@@ -5,7 +5,7 @@ Documentation of FoxBin2Prg - A Binary to Text converter for MS Visual Foxpro 9
 FoxBin2Prg might be used as an EXE either from Windows or VFP, or as as prg from inside VFP in a [command line](./FoxBin2Prg_Run.md) way.  
 This document deals with the integration as an VFP Object using VFP based objects.
 
-For settings see [Configuration](./FoxBin2Prg_Settings.md), for API and other related stuff see [Internals](./FoxBin2Prg_Internals.md).
+For settings see [Configuration](./FoxBin2Prg_Settings.md), for API and other related stuff see [Internals](./FoxBin2Prg_Internals.md#foxbin2prg-api).
 
 The original document was created by [Fernando D. Bozzo](https://github.com/fdbozzo) whom I like to thank for the great project.   
 Pictures are taken from the original project.  
@@ -14,13 +14,13 @@ As far as possible these are the original documents. Changes are added where fun
 ----
 ## Table of contents
 - [Usage](#usage)
-   - [Instantiating](#instantiating)
+   - [Instantiating](#init)
    - [Execute](#execute)
 - [Return values](#return-values)
 
 ----
 ## Usage
-### Instantiating
+### Instantiating (<a id="init">Init</a>)
 Basically, the instantiating of FoxBinPrg is straight forward:
 ```
 *-- Instancing directly from the EXE (fastest way, only EXE needed)
@@ -36,6 +36,14 @@ LOCAL loCnv AS c_foxbin2prg OF "FOXBIN2PRG.PRG"
 loCnv = NEWOBJECT("c_foxbin2prg", "<Path>\FOXBIN2PRG.PRG")
 loCnv.execute( <params> )
 ```
+#### Full syntax
+The parameters of the Init method are like:   
+`loCnv = CREATEOBJECT("c_foxbin2prg"  [,tcCFG_File [,tcCancelWithEscKey]]])`
+| Parameter | Value (_Default_) | Description |
+| ----- | ----- | ----- |
+| tcCFG_File | filename | Indicates a CFG filename for not using the default on foxbin2prg directory or path.<br/>See [Configuration file(s)](./FoxBin2Prg_Settings.md) and [Multi config](./FoxBin2Prg_Settings.md#multi-configuration) for more information. |
+| | object | An object containing configuration options to use. See [Internals](./FoxBin2Prg_Internals.md) for object creation.<br/>If this is set, no additional configuration file will be read. |
+| tcCancelWithEscKey | _"0"_, "1" | Allow ESC key to cancel out. |
 
 ### Execute
 Transforming file(s) works like   

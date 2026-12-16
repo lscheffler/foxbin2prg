@@ -2537,8 +2537,7 @@ Define Class c_foxbin2prg As Session
 			, loEx As Exception, llSetSingleConfig, lc_Foxbin2prg_ConfigFile, lc_InputPath;
 			, lcParameter, lcValue
 
-
-		Try
+  		Try
 				With This As c_foxbin2prg Of 'FOXBIN2PRG.PRG'
 
 					If !EMPTY( tcDebug ) Then
@@ -2550,7 +2549,6 @@ Define Class c_foxbin2prg As Session
 
 					 ENDIF &&ISNULL(This.n_DebugP) 
 					Endif
-
 					Store 0 To lnKey
 					llSetSingleConfig = .Null.
 					
@@ -2561,8 +2559,6 @@ Define Class c_foxbin2prg As Session
 *!*	LScheffler 30.08.2023, is a config file given by programm parameter
 					IF VARTYPE(tcCFG_File)='C' AND !EMPTY(tcCFG_File) THEN
 					 IF EMPTY(lo_Configuration.GetKey(tcCFG_File)) THEN
-					  This.writeLog( '> ' + loLang.C_USING_THIS_SETTINGS_LOC6+tcCFG_File )
-
 
 					  .l_Main_CFG_Loaded         = .F.
 					  *restore default
@@ -2576,6 +2572,8 @@ Define Class c_foxbin2prg As Session
 					  .l_SingleConfig            = .F.
 					 
 					  llSetSingleConfig			= .T.
+
+					  .writeLog( '> ' + loLang.C_USING_THIS_SETTINGS_LOC6 )
 					  .writeLog( '> ' + Upper(loLang.C_USING_THIS_SETTINGS_LOC) + ': ' + .c_Foxbin2prg_ConfigFile + ;
 					   loLang.C_USING_THIS_SETTINGS_LOC1 )
 
@@ -2786,7 +2784,7 @@ Define Class c_foxbin2prg As Session
 
 					Endcase
 
-					If .l_Main_CFG_Loaded
+  					If .l_Main_CFG_Loaded
 						If .l_CFG_CachedAccess And .n_CFG_Actual > 0 Then
 							toParentCFG	= lo_CFG
 							.writeLog( '> ' + Upper(loLang.C_USING_THIS_SETTINGS_LOC) + ': ' + lo_CFG.c_Foxbin2prg_ConfigFile + '  => ' + tc_InputFile + ;
@@ -2873,7 +2871,7 @@ Define Class c_foxbin2prg As Session
 									Endif
 
 								Case lcParameter = 'language:'
-*								Case Left( laConfig(m.I), 9 ) == Lower('Language:')
+ *								Case Left( laConfig(m.I), 9 ) == Lower('Language:')
 *-- CASO ESPECIAL: El lenguaje no se guarda en lo_CFG, porque es un seteo Global.
 *SF removed, done in get_SeparatedLineAndComment
 *									lcValue	= Alltrim( Substr( laConfig(m.I), 10 , IIF('&'+'&'$laConfig(m.I), At('&'+'&', laConfig(m.I)) - 10, LEN(laConfig(m.I) ) ) ) )
@@ -32274,7 +32272,7 @@ Define Class CL_LANG As Custom
 							.C_USING_THIS_SETTINGS_LOC3										= " Parsing configuration in parent~ and subdirectories allowed."+CR_LF
 							.C_USING_THIS_SETTINGS_LOC4										= " Parsing configuration in subdirectories allowed."+CR_LF
 							.C_USING_THIS_SETTINGS_LOC5										= " Parsing of other configuration not allowed."+CR_LF
-							.C_USING_THIS_SETTINGS_LOC6										= "External configuration file set: "
+							.C_USING_THIS_SETTINGS_LOC6										= "!! External configuration file set. !!"
 							.C_USING_THIS_SETTINGS_LOC7										= ", using cached config."
 							.C_WARNING_LOC													= "AVERTISSEMENT!"
 							.C_WARN_TABLE_ALIAS_ON_INDEX_EXPRESSION_LOC						= "AVERTISSEMENT!" + CR_LF+ "ASSUREZ VOUS NE UTILISEZ PAS UN ALIAS DE TABLE SUR LES EXPRESSIONS INDEX CLÉS!! (exemple: index on <<UPPER(JUSTSTEM(THIS.c_InputFile))>>.campo tag keyname)"
@@ -32647,7 +32645,7 @@ Define Class CL_LANG As Custom
 							.C_USING_THIS_SETTINGS_LOC3										= " Parsing configuration in parent~ and subdirectories allowed."+CR_LF
 							.C_USING_THIS_SETTINGS_LOC4										= " Parsing configuration in subdirectories allowed."+CR_LF
 							.C_USING_THIS_SETTINGS_LOC5										= " Parsing of other configuration not allowed."+CR_LF
-							.C_USING_THIS_SETTINGS_LOC6										= "External configuration file set: "
+							.C_USING_THIS_SETTINGS_LOC6										= "!! External configuration file set. !!"
 							.C_USING_THIS_SETTINGS_LOC7										= ", using cached config."
 							.C_WARNING_LOC													= "¡ATENCIÓN!"
 							.C_WARN_TABLE_ALIAS_ON_INDEX_EXPRESSION_LOC						= "¡ATENCIÓN!" + CR_LF+ "ASEGÚRESE DE QUE NO ESTÁ USANDO UN ALIAS DE TABLA EN LAS EXPRESIONES DE LOS ÍNDICES!! (ej: index on <<UPPER(JUSTSTEM(THIS.c_InputFile))>>.campo tag nombreclave)"
@@ -33045,7 +33043,7 @@ Define Class CL_LANG As Custom
 							.C_USING_THIS_SETTINGS_LOC3										= " Konfigurationsdateien von Unterverzeichnissen und ererbete Konfigurationen aus dem Baum werden ausgewertet."+CR_LF
 							.C_USING_THIS_SETTINGS_LOC4										= " Konfigurationsdateien von Unterverzeichnissen werden ausgewertet."+CR_LF
 							.C_USING_THIS_SETTINGS_LOC5										= " Es werden keine anderen Konfigurationsdateien gelesen."+CR_LF
-							.C_USING_THIS_SETTINGS_LOC6										= "Externe Konfigurationsdatei übergeben: "
+							.C_USING_THIS_SETTINGS_LOC6										= "!! Externe Konfigurationsdatei übergeben. !!"
 							.C_USING_THIS_SETTINGS_LOC7										= ", nutze gespeicherte Konfiguration."
 							.C_WARNING_LOC													= "WARNUNG!"
 							.C_WARN_TABLE_ALIAS_ON_INDEX_EXPRESSION_LOC						= "WARNUNG!" + CR_LF+ "STELLEN SIE SICHER, DAS KEIN TABELLENALIAS IM INDEXAUSDRUCK BENUTZT WIRD!! (z.B.: index on <<UPPER(JUSTSTEM(THIS.c_InputFile))>>.campo tag keyname)"
@@ -33419,7 +33417,7 @@ Define Class CL_LANG As Custom
 							.C_USING_THIS_SETTINGS_LOC3										= " Parsing configuration in parent~ and subdirectories allowed."+CR_LF
 							.C_USING_THIS_SETTINGS_LOC4										= " Parsing configuration in subdirectories allowed."+CR_LF
 							.C_USING_THIS_SETTINGS_LOC5										= " Parsing of other configuration not allowed."+CR_LF
-							.C_USING_THIS_SETTINGS_LOC6										= "External configuration file set: "
+							.C_USING_THIS_SETTINGS_LOC6										= "!! External configuration file set. !!"
 							.C_USING_THIS_SETTINGS_LOC7										= ", using cached config."
 							.C_WARNING_LOC													= "WARNING!"
 							.C_WARN_TABLE_ALIAS_ON_INDEX_EXPRESSION_LOC						= "WARNING!" + CR_LF+ "MAKE SURE YOU ARE NOT USING A TABLE ALIAS ON INDEX KEY EXPRESSIONS!! (ex: index on <<UPPER(JUSTSTEM(THIS.c_InputFile))>>.campo tag keyname)"
