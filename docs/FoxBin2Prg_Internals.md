@@ -247,7 +247,12 @@ The main purpose of FoxBin2Prg is to be used for Diff and Merge with a SCM tool,
 but there are use cases where exporting, importing or manipulating data is needed while making the conversions, and for those cases are this properties.
 
 #### This is a sample program
- (Note: you need to unzip TESTS\TESTS.zip first.)
+##### Note:
+You need to unzip _TESTS\TESTS.zip_ first.   
+_TESTS\_ holds a _FOXBIN2PRG_TEST.CFG_ config file  
+Alter as needed and use with the cCFG_File parameter to run only this config.  
+`InhibitInheritance:` is set to `3` to force the use of only this file.
+
 ````
 *-- DEMO HOOK FOR PROCESSING DBFs AND DB2
 LOCAL oFB AS 'c_foxbin2prg' OF 'c:\desa\foxbin2prg\foxbin2prg.prg'
